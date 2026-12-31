@@ -837,6 +837,31 @@ def wheel_requires(filename):
     return int(m.group(1)), abi != "abi3"
 
 
+def check_wheel_platform(filename):
+    """Only accept pure Python 3 or native CPython ARM64 wheels for Alpine's musl 1.2.
+
+    manylinux targets glibc, not musl. Reject unclassified tags and unsupported
+    architecture/libc combinations before downloading or unpacking any wheel.
+    The conservative musl ceiling must be reviewed if the base libc changes.
+    """
+    parts = filename[:-4].rsplit("-", 3) if filename.endswith(".whl") else []
+    if len(parts) != 4:
+        die(f"{filename}: invalid wheel filename")
+    _, python, abi, platform = parts
+    if platform == "any" and abi == "none" and (
+        "py3" in python.split(".") or re.fullmatch(r"cp3\d+", python)
+    ):
+        return
+    cpython = re.fullmatch(r"cp3\d+", python)
+    valid_platforms = {"musllinux_1_1_aarch64", "musllinux_1_2_aarch64"}
+    if cpython and abi in (python, "abi3") and all(
+        tag in valid_platforms for tag in platform.split(".")
+    ):
+        return
+    die(f"{filename}: expected a Python 3 pure wheel or compatible musllinux ARM64 wheel; "
+        "re-resolve runtime/pip-requires.lock")
+
+
 def bake_pip_wheels(tree, epoch):
     """Unpack each pinned wheel into site-packages. A wheel is a zip of the installed layout
     (package dir + .dist-info), so unzip == install for both pure and native wheels; no pip runs.
@@ -855,6 +880,7 @@ def bake_pip_wheels(tree, epoch):
             if (minor != need_minor if exact else minor < need_minor):
                 die(f"{name} needs CPython 3.{need_minor}{'' if exact else ' or newer'}, "
                     f"the runtime has 3.{minor}: re-resolve the wheels in runtime/pip-requires.lock")
+        check_wheel_platform(name)
         data = cached(w["url"], f"pip-{name}", w["sha256"])
         zf = zipfile.ZipFile(io.BytesIO(data))
         for zi in zf.infolist():

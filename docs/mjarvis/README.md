@@ -87,3 +87,52 @@ APK predates this change and remains **not for installation**. A new full APK
 build and real Android permission/reboot testing are required.
 
 Compiled the actual RecoveryPolicy, RecoveryPermissions and BuiltinShell source with the Kotlin 2.2.21 compiler. The new regression failed against the pre-fix gate and all 14 RecoveryPolicyTest cases passed after the fix. This is a focused JVM test, not a complete APK rebuild or physical-device test.
+
+### Document-runtime ABI and supported Alpine candidate (2027-01-01 KST)
+
+The earlier wheel lock selected two glibc/manylinux ARM64 wheels in the musl-based
+Alpine runtime: lxml 6.1.3 and cryptography 50.0.2. That is a verified ABI mismatch,
+not evidence that an import was exercised on a phone. Replace both with the
+same-version CPython 3.12-compatible musllinux ARM64 wheels from official PyPI.
+Their declared licenses are unchanged. The new builder rejects unsupported
+libc/architecture tags, Python 2-only wheels and mismatched CPython versions
+before unpacking. The runtime currently targets musl 1.2; re-review the tag
+ceiling if the base changes.
+
+- Reviewed the official PyPI metadata and SHA-256 hashes for both replacement
+  wheels; ELF headers and dynamic dependency entries identify AArch64 and musl.
+- All 23 pinned wheel downloads matched their hashes and unpacked successfully
+  into a synthetic CPython 3.12 site-packages tree. This did not execute native
+  code or validate the complete Alpine runtime or document workflow.
+- Added regression cases: the old builder accepted incompatible manylinux,
+  non-ARM64 and newer-musl tags and Python 2-only wheels. All 40 sandbox Python
+  tests now pass. The manual OSV audit now checks the Alpine manifest and
+  planned PyPI wheel lock separately; 5 audit unit tests pass. OSV reported
+  zero matches for the 23 wheel package/version pairs and 52 advisories in
+  seven still-shipped Alpine package groups. This is not a scan of embedded
+  third-party C libraries or proof of actual installed metadata.
+- Before rebuilding the APK, verify the actual installed wheel metadata and
+  run native imports of lxml.etree, cffi and cryptography on isolated ARM64.
+  Create and reopen a one-paragraph dummy Korean DOCX using python-docx.
+
+Alpine 3.22 community packages are no longer regularly maintained; see the
+[Alpine release support matrix](https://alpinelinux.org/releases/). Prefer a
+supported main-and-community branch rather than treating a 3.22 patch as the
+long-term baseline. In a **resolution-only scratch probe**, the official
+3.25.1 ARM64 minirootfs checksum and both APKINDEX signatures were verified
+and the inherited resolver reached the download stage for 87 additional
+packages. Python 3.14.11-r0, Node 26.15.1-r0, npm 12.2.3-r0, Pillow 13.0.0-r0
+and pypdf 7.2.0-r0 were among them. OSV found four advisories in one BusyBox
+group across 76 candidate origin/version pairs (including the actual older
+base). The newer signed-index BusyBox 1.38.0-r13 had no OSV matches at this
+check. Seven base entries lag the index; the existing archive builder still
+cannot upgrade them. No package payloads were fetched in this probe, no
+3.25 lock or rootfs was committed, and no compatibility is asserted. Validate
+APK format, install scripts, native runtime and exact Python/Node behavior.
+PyPI offers matching CPython 3.14 musllinux ARM64 wheels for lxml 6.1.3 and
+cffi 2.1.1, but those are only migration candidates, not this lock.
+
+The existing APK/rootfs still contains the original wheels and packages.
+The revised lock and builder require a full signed-source runtime rebuild,
+`build-runtime.py --check`, archive-to-APK comparison, and isolated ARM64
+acceptance before producing another personal-installable build.

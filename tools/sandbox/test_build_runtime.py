@@ -160,14 +160,35 @@ class RuntimePythonTest(unittest.TestCase):
         self.assertIn("pip-requires.lock", err)
 
     def test_an_abi3_wheel_still_works_on_a_newer_python(self):
-        tree, err, code, installed = self.bake(13, "cryptography-50.0.2-cp311-abi3-manylinux2014_aarch64.whl")
+        tree, err, code, installed = self.bake(13, "cryptography-50.0.2-cp311-abi3-musllinux_1_2_aarch64.whl")
         self.assertEqual(0, code, err)
         self.assertIn(installed, tree.entries)
 
     def test_an_abi3_wheel_is_refused_by_an_older_python(self):
-        tree, err, code, _ = self.bake(10, "cryptography-50.0.2-cp311-abi3-manylinux2014_aarch64.whl")
+        tree, err, code, _ = self.bake(10, "cryptography-50.0.2-cp311-abi3-musllinux_1_2_aarch64.whl")
         self.assertEqual(1, code, list(tree.entries))
         self.assertIn("3.11", err)
+
+    def test_manylinux_arm64_is_rejected_before_unpack(self):
+        tree, err, code, installed = self.bake(12, "example-1.0-cp312-cp312-manylinux2014_aarch64.whl")
+        self.assertEqual(1, code, err)
+        self.assertNotIn(installed, tree.entries)
+        self.assertIn("musllinux", err)
+
+    def test_musllinux_wrong_arch_or_newer_musl_is_rejected(self):
+        for platform in ("musllinux_1_2_x86_64", "musllinux_1_3_aarch64"):
+            with self.subTest(platform=platform):
+                _, err, code, _ = self.bake(12, f"example-1.0-cp312-cp312-{platform}.whl")
+                self.assertEqual(1, code, err)
+
+    def test_musllinux_matching_cpython_and_arch_is_accepted(self):
+        tree, err, code, installed = self.bake(12, "example-1.0-cp312-cp312-musllinux_1_2_aarch64.whl")
+        self.assertEqual(0, code, err)
+        self.assertIn(installed, tree.entries)
+
+    def test_python2_only_wheel_is_rejected(self):
+        _, err, code, _ = self.bake(12, "example-1.0-py2-none-any.whl")
+        self.assertEqual(1, code, err)
 
     def test_a_pure_python_wheel_needs_no_particular_version(self):
         tree, err, code, installed = self.bake(14, "requests-2.34.2-py3-none-any.whl")

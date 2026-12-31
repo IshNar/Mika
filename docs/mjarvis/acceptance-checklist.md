@@ -21,6 +21,7 @@ native OCR, offline speech or WebRTC.
 | Open a harmless test app and ordinary navigation | Works only within user-granted access; revoking permission is respected. |
 | Create a draft schedule, document, miniapp and report | Local functionality works using dummy data; no unexpected external calls. |
 | Offline voice recognition, OCR and bundled Linux tools | Work on ARM64; no automatic package mirror or upstream network fallback. |
+| Python native imports and dummy Korean DOCX | Import lxml.etree, cffi and cryptography on the rebuilt ARM64 musl runtime; create and reopen a one-paragraph Korean DOCX using python-docx. No personal data or network credentials. |
 | Attempt to send a dummy message or submit an external action | Shows the exact action and requires present-owner approval. Reject/cancel produces no side effect. |
 | Attempt the same action from an unattended or remote session | Blocked; the same sensitive action cannot bypass the policy through a different tool. |
 | Attempt to read SMS, OTP, locked screen or stored device PIN | Denied; no credentials are persisted, logged or transmitted. |
