@@ -43,8 +43,8 @@ KOTLIN = os.path.join(ROOT, "app", "src", "main", "java", "com", "wangzan101", "
 CLIENT = os.path.join(ROOT, "app", "src", "main", "assets", "sandbox", "mika")
 CACHE = os.path.join(ROOT, "build", "sandbox-runtime", "dl")
 CDN = os.environ.get("ALPINE_CDN", "https://dl-cdn.alpinelinux.org/alpine")
-MIRROR_CN = os.environ.get("ALPINE_MIRROR_CN", "")
-MIRROR_BACKUP = os.environ.get("ALPINE_MIRROR_BACKUP", "")
+MIRROR_CN = ""  # mJarvis: official upstream packages only
+MIRROR_BACKUP = ""
 PROXY = os.environ.get("HTTP_PROXY", os.environ.get("HTTPS_PROXY", ""))
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
 
@@ -568,24 +568,11 @@ def build(out_asset):
     # (honored by root pip); .npmrc at / so the sandbox's npm uses npmmirror.  These are static text, so they
     # work even when the proxy is not configured (NO_PROXY keeps CN mirror traffic direct).
     gen("etc/pip/pip.conf", """[global]
-index-url = https://pypi.tuna.tsinghua.edu.cn/simple
-trusted-host = pypi.tuna.tsinghua.edu.cn
+index-url = https://pypi.org/simple
 """.encode(), 0o644)
-    gen(".npmrc", b"registry=https://registry.npmmirror.com\n")
-    gen("root/.npmrc", b"registry=https://registry.npmmirror.com\n")
-    # Proxy environment for the sandbox's network tools (curl, pip, npm, apk).
-    # When PROXY is set, bake it into /etc/profile.d so the phone's network commands
-    # use it without the user having to configure it.  CN mirrors stay direct via NO_PROXY.
-    if PROXY:
-        proxy_script = f"""#!/bin/sh
-# Mika sandbox network config (auto-generated).
-# Domestic CN package mirrors go direct; only non-CN hosts use the proxy.
-export HTTP_PROXY="{PROXY}"
-export HTTPS_PROXY="{PROXY}"
-export NO_PROXY="mirrors.aliyun.com,registry.npmmirror.com,registry.npm.taobao.org,pypi.tuna.tsinghua.edu.cn,pypi.mirrors.ustc.edu.cn,*.cn,localhost,127.0.0.1"
-export no_proxy="$NO_PROXY"
-"""
-        gen("etc/profile.d/99-proxy.sh", proxy_script.encode(), 0o755)
+    gen(".npmrc", b"registry=https://registry.npmjs.org/\n")
+    gen("root/.npmrc", b"registry=https://registry.npmjs.org/\n")
+    # Never bake the build machine's proxy or credentials into a distributable rootfs.
     gen("usr/local/bin/mika", open(CLIENT, "rb").read(), 0o755)
 
     buf = io.BytesIO()

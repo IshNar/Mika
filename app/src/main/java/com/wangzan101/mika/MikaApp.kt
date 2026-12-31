@@ -481,11 +481,11 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
     val updates: com.wangzan101.mika.about.UpdateChecker by lazy {
         com.wangzan101.mika.about.UpdateChecker(java.io.File(filesDir, "update-v1.json"), BuildConfig.VERSION_NAME,
             mirrorSettings = updateMirrors::snapshot,
-            deviceAbis = com.wangzan101.mika.device.DeviceProfiles.identity.abis)
+            deviceAbis = com.wangzan101.mika.device.DeviceProfiles.identity.abis, updatesAllowed = false)
     }
 
     internal val apkUpdater by lazy {
-        com.wangzan101.mika.about.ApkUpdater(this, mirrorSettings = updateMirrors::snapshot)
+        com.wangzan101.mika.about.ApkUpdater(this, mirrorSettings = updateMirrors::snapshot, updatesAllowed = false)
     }
     internal val automaticUpdates by lazy { com.wangzan101.mika.about.AutomaticUpdates(this, apkUpdater) }
 
@@ -573,10 +573,7 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         t.step("shell manager") { phone.shellManager.start() }
         // 连接一可用就补上默认打开的几项能力
         t.step("phone recovery") { phone.recovery.start() }
-        // 内置助手每次连上,就把手机数据的权限一次补齐
-        scope.launch(Dispatchers.IO) {
-            com.wangzan101.mika.cap.phonedata.PhoneDataAutoGrant.watch(phone.shellControl.status) { phoneData.grantAll() }
-        }
+        // mJarvis: no bulk grants or background permission recovery for personal data.
         // 告诉内置助手:Mika 被杀后要不要把它拉起来(胶囊一直显示或有任务在跑时才要)
         t.step("restore wish") {
             com.wangzan101.mika.cap.phone.setup.RestoreWishSync(

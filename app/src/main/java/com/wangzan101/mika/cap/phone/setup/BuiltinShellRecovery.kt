@@ -122,7 +122,7 @@ class BuiltinShellRecovery(
     fun start() {
         if (started) return
         started = true
-        scope.launch { permissions.applyWhenRunning(control.status) }
+        // mJarvis does not restore user-revoked permissions automatically.
         val service = accessibility
         // 启动时看一眼:被强行停止后系统会把服务从列表里拿掉,或者在列表里却迟迟不绑定;记下来给诊断信息
         val initial = service.value
@@ -134,7 +134,7 @@ class BuiltinShellRecovery(
             }
         }
         scope.launch { service.collect { if (it.connected) settings.accessibilitySeen = true } }
-        scope.launch { accessibilityRepair.watch(service, control.status, userUnlocked) }
+        // No automatic accessibility re-enablement; the user controls Android Settings.
     }
 
     /**

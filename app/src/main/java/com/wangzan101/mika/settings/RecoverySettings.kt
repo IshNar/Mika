@@ -75,8 +75,8 @@ class RecoverySettings(private val prefs: SharedPreferences) : RecoveryConsentSt
 
     private fun read() = RecoveryConsent(
         applied = KEYS.filter { (_, key) -> prefs.getBoolean(key, false) }.keys,
-        // 设置里不再有这几项的开关:一律要,以前亲手关掉的也按要处理
-        declined = emptySet(),
+        // mJarvis never automatically restores or grants these capabilities.
+        declined = RecoveryCapability.entries.toSet(),
     )
 
     private fun readOutcome(): RestoreOutcome? =

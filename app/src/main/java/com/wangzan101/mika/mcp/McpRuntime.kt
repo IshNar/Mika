@@ -73,17 +73,11 @@ class McpRuntime(
     val tokenClients = com.wangzan101.mika.core.remote.TokenClients(
         load = { File(context.filesDir, TOKEN_CLIENTS_FILE).takeIf { it.isFile }?.readText() },
         save = { text -> com.wangzan101.mika.core.workspace.AtomicFiles.write(File(context.filesDir, TOKEN_CLIENTS_FILE), text.toByteArray(), durable = false) })
-    private val endpoints = RemoteEndpoints(tasks, BuildConfig.VERSION_NAME, device = device.access, history = history, records = records, calls = calls, companion = companion,
+    private val endpoints = RemoteEndpoints(tasks, BuildConfig.VERSION_NAME, device = null, history = history, records = records, calls = null, companion = companion,
         log = taskLog, tokenClients = tokenClients,
         // 小应用的工具:每次请求现取端口,取不到也只是没有这些工具
-        miniapps = {
-            runCatching { com.wangzan101.mika.miniapp.MiniApps.get(context).port }
-                .onFailure { MikaLog.w("McpRuntime", "mini apps unavailable over MCP", it) }.getOrNull()
-        },
-        // 电脑交来的 .mikaapp 和导入页走同一条路（清绑定、保存器的检查和试跑、带的数据照样核对后拷进去），来源记导入
-        miniappInstall = { content ->
-            com.wangzan101.mika.miniapp.MiniAppTransfer.install(context, content, com.wangzan101.mika.core.miniapp.AppOrigin.Imported)
-        },
+        miniapps = { null },
+        miniappInstall = null,
         protocol = McpEndpoint,
         // 别的 AI 交来的话进对话的前台(和在 Mika 里打字同一条路);电脑交来的文件用任务接口那份分块上传
         desk = com.wangzan101.mika.frontdesk.ExternalDeskEntry(context.applicationContext as com.wangzan101.mika.MikaApp, tasks.fileAccess?.uploads))
@@ -117,8 +111,8 @@ class McpRuntime(
         tailscale == null -> TailscaleSettings.GATEWAY
         else -> tailscaleSettings.config.value.mode ?: if (relaySettings.config.value.paired) TailscaleSettings.GATEWAY else TailscaleSettings.TAILSCALE
     }
-    private val relayOn get() = remoteMode == TailscaleSettings.GATEWAY && relaySettings.config.value.enabled
-    private val tailscaleOn get() = remoteMode == TailscaleSettings.TAILSCALE && tailscale != null && tailscaleSettings.config.value.on
+    private val relayOn get() = false
+    private val tailscaleOn get() = false
     private val active get() = listen() != McpModes.Listen.Off || relayOn || tailscaleOn
     /** 远程访问(按当前连法)开着:通知里说远程。 */
     internal val remoteOn get() = relayOn || tailscaleOn
@@ -134,6 +128,7 @@ class McpRuntime(
     }
 
     fun setTailscaleEnabled(on: Boolean) {
+        require(!on) { "Public remote access is disabled in this mJarvis build." }
         if (!on) { tailscaleNetwork.stop(); tailscale?.stop() }
         try { tailscaleSettings.setEnabled(on) } finally { if (!on) apply() }
         if (on) apply()
@@ -152,18 +147,13 @@ class McpRuntime(
     val activity: RemoteActivity get() = if (active) endpoints.activity.value else RemoteActivity()
 
     /** 配对只保存凭据,必须用户另行开启远程访问。 */
+    @Suppress("UNUSED_PARAMETER")
     suspend fun pairRelay(gateway: String, code: String) {
-        check(!relaySettings.config.value.paired) { "Unpair the previous gateway first" }
-        val remote = RelayGateway(RelayGateway.parse(gateway), RelayGateway.http())
-        val paired = remote.pair(code)
-        try { relaySettings.save(paired) }
-        catch (e: Exception) {
-            kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { runCatching { remote.unpair(paired.deviceToken) } }
-            throw e
-        }
+        throw SecurityException("Public relay pairing is disabled in this mJarvis build.")
     }
 
     fun setRelayEnabled(on: Boolean) {
+        require(!on) { "Public remote access is disabled in this mJarvis build." }
         if (!on) { relayNetwork.stop(); relay.stop() }
         try { relaySettings.setEnabled(on) } finally { if (!on) apply() }
         if (on) apply()
@@ -177,11 +167,11 @@ class McpRuntime(
         oauth.revokeAll()
     }
 
-    fun listen(): McpModes.Listen = McpModes.listen(settings.enabled.value, usb.enabled.value)
+    fun listen(): McpModes.Listen = McpModes.listen(false, usb.enabled.value)
 
     /** 设置页上局域网那种的开关。 */
     fun setEnabled(on: Boolean) {
-        settings.setEnabled(on)
+        settings.setEnabled(false)
         apply()
     }
 
@@ -247,7 +237,7 @@ class McpRuntime(
         val network = want == McpModes.Listen.PrivateNetworks
         val h = RemoteHost(tasks, { if (settings.enabled.value) settings.token() else null }, settings.port, allowAllInterfaces = network,
             serverVersion = BuildConfig.VERSION_NAME, onError = { MikaLog.w(TAG, "computer access server error", it) },
-            loopbackToken = usb::token, device = device.access, protocol = McpEndpoint, endpoints = endpoints, grants = tokenClients::grantFor)
+            loopbackToken = usb::token, device = null, protocol = McpEndpoint, endpoints = endpoints, grants = tokenClients::grantFor)
         return try {
             h.start()
             host = h

@@ -352,7 +352,7 @@ Now in {{pkg}}, not the app this task is working in. Go back or close this inter
 A promotion, guide or update dialog that can be closed is not a blocker. Close it with its own close control (×, 跳过, 以后再说, Skip, Later), then observe again. Do not call hand_to_user for it.
 
 ## barrier.login
-This step needs sign-in. First try signed-in, one-tap or SMS-code options (request the code and read it with phone_data_read kind=sms_code when you have it). Only when it needs the user's password, a code that does not come by SMS or an identity check, call hand_to_user with reason login, then observe again.
+This step needs sign-in. Call hand_to_user with reason login whenever a password, PIN, one-time code or identity check is needed. Never read or enter the credential, including from notifications or SMS. Then observe again.
 
 ## barrier.captcha
 Do not try to solve the verification yourself. Call hand_to_user with reason captcha so the user can clear it, then observe again.
@@ -361,7 +361,7 @@ Do not try to solve the verification yourself. Call hand_to_user with reason cap
 Do not retry and do not look for another way around it. Call hand_to_user with reason access_blocked so the user can deal with it, or call end_not_done with subtype blocked and say exactly what the screen shows.
 
 ## barrier.payment
-Check whether the order is already paid. If the task includes payment, complete it directly when the tools can. Hand over only a step the tools cannot complete, such as entering a password or identity check.
+Check whether the order is already paid. Always hand control to the user for the actual payment; never enter payment credentials or bypass an approval.
 
 ## skill.quote_not_from_user
 quote is not something the user said in this conversation. Save a skill only when the user asked for it; quote their exact words.

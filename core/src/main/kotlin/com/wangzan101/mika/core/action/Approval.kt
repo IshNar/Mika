@@ -25,7 +25,7 @@ data class Risk(val level: ActionRisk, val payment: Boolean = false, val ask: Co
      * 这类确认能不能「这次任务内同类都允许」:工具声明要问的([ask])、不花钱的一步都能(如拨号);
      * 只有花钱的照旧每次都问。放行按同类(动作、App、对象)分,换对象照旧问。
      */
-    val taskWide: Boolean get() = ask != null && !payment
+    val taskWide: Boolean get() = ask != null && !payment && !level.outward
 }
 
 /**
@@ -57,21 +57,15 @@ sealed interface Approval {
     data object Deny : Approval
 }
 
-/**
- * 审批判定:纯函数。要问的只有三类:花钱(只在手机上问)、工具声明要问的(拨号、重置清空,见 [Risk.ask])。
- * 机主自己的任务([RunProvenance.ownerTask]:手机上、机主私聊渠道、定时)里不可逆的一步(发短信、删一条、挂电话)照做;
- * 要问的在手机上问,渠道里在那段私聊里问,定时任务问机主绑定的渠道(问不到就不做)。
- * 群聊、电脑交来的(MCP)、子任务照旧:花钱、要问的、不可逆的都不做。
- */
+/** mJarvis action policy: ordinary reads/changes stay automatic; sensitive actions need a foreground owner. */
 object ApprovalPolicy {
     fun decide(risk: Risk, run: RunProvenance = RunProvenance()): Approval = when {
-        // 付款只在手机上、有人在时问
-        risk.payment -> if (run.origin == RunOrigin.Ui && run.attendance != Attendance.Unattended) Approval.Ask else Approval.Deny
-        // 群聊、电脑、子任务:要问的、不可逆的都不做;只读、界面改动、对外但可撤销的照做
-        !run.ownerTask -> if (risk.ask != null || risk.level == ActionRisk.Irreversible) Approval.Deny else Approval.Allow
-        risk.ask == null -> Approval.Allow
-        // 手机上没人(无人值守的手机任务)问不到;定时任务问不问得到由问的那一侧看有没有绑定的渠道
-        run.origin == RunOrigin.Ui && run.attendance == Attendance.Unattended -> Approval.Deny
-        else -> Approval.Ask
+        // Payment is never approved remotely or in an unattended session.
+        risk.payment -> if (run.ownerTask && run.origin == RunOrigin.Ui && run.attendance != Attendance.Unattended) Approval.Ask else Approval.Deny
+        // External, irreversible and unknown actions must not run without a foreground owner.
+        risk.ask != null || risk.level.outward ->
+            if (run.ownerTask && run.origin == RunOrigin.Ui && run.attendance != Attendance.Unattended) Approval.Ask else Approval.Deny
+        // Read and ordinary local changes preserve the original low-friction workflow.
+        else -> Approval.Allow
     }
 }

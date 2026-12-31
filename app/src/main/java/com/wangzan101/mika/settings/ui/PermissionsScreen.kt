@@ -13,7 +13,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -22,7 +21,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import com.wangzan101.mika.MikaApp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.settings.PermissionLevel
 import com.wangzan101.mika.settings.PermissionRow
@@ -40,7 +38,6 @@ import com.wangzan101.mika.ui.components.RowValue
 import com.wangzan101.mika.ui.components.ValueTone
 import com.wangzan101.mika.ui.components.focusHighlightTarget
 import com.wangzan101.mika.ui.theme.MikaIcons
-import kotlinx.coroutines.launch
 
 /**
  * 设置 › 权限:Mika 一直要开着的系统权限放在这一页,每行写用来干什么、开没开,点了去开。
@@ -58,7 +55,6 @@ internal fun PermissionsScreen(
     LifecycleResumeEffect(Unit) { reads++; onPauseOrDispose {} }
     val rows = remember(reads, status) { SystemPermissions.read(context, status) }
     var busy by remember { mutableStateOf<SystemPermission?>(null) }
-    val scope = rememberCoroutineScope()
     val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         reads++
         // 系统不再弹框(拒绝过两次)时请求直接回「没给」:打开应用信息页让用户自己开
@@ -84,23 +80,16 @@ internal fun PermissionsScreen(
         val p = row.permission
         // 开着的点了打开系统那一页,想关可以在那里关;通知有几类不弹出时打开被调低的那一类
         if (row.level == PermissionLevel.On) return fallback(p, row)
-        busy = p
-        scope.launch {
-            val done = when (p) {
-                SystemPermission.NotificationAccess -> {
-                    (context.applicationContext as MikaApp).proactive.grantViaHelper()
-                    (context.applicationContext as MikaApp).proactive.authorized()
-                }
-                else -> SystemPermissions.grantViaHelper(context, p)
-            }
-            busy = null
-            reads++
-            if (!done) fallback(p, row)
-        }
+        fallback(p, row)
     }
 
     PageScaffold(stringResource(R.string.settings_permissions), onBack, scrollState = scrollState) {
         FooterNote(stringResource(R.string.perm_intro))
+        GroupCard {
+            ListRow(MikaIcons.Key, stringResource(R.string.mjarvis_manual_permissions),
+                subtitle = stringResource(R.string.mjarvis_manual_permissions_hint), first = true,
+                onClick = { openFirst(context, appDetails(context)) }) { RowChevron() }
+        }
         GroupLabel(stringResource(R.string.perm_group_work))
         GroupCard {
             rows.filter { it.permission.always && (it.used || it.permission != SystemPermission.Accessibility) }

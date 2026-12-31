@@ -65,13 +65,13 @@ class UpdateMirrorStore(
             Read.Missing -> {
                 val seeded = presets()
                 // 写不进去也先把预设放进内存:下载和检查更新照样能用,下次改动再写。
-                write(true, seeded)
-                publish(true, seeded)
+                write(false, seeded)
+                publish(false, seeded)
             }
             is Read.Ok -> if (read.defaultOnApplied) publish(read.enabled, read.mirrors) else {
                 // 默认打开之前的旧文件:打开一次。写不进去也先在内存里打开,下次改动再写。
-                write(true, read.mirrors)
-                publish(true, read.mirrors)
+                write(false, read.mirrors)
+                publish(false, read.mirrors)
             }
             Read.Failed -> {
                 _mirrors.value = emptyList()
@@ -86,14 +86,14 @@ class UpdateMirrorStore(
     @Synchronized
     fun snapshot(): MirrorSettings {
         ensureLoaded()
-        return MirrorSettings(_enabled.value, _mirrors.value)
+        return MirrorSettings.OFF
     }
 
     @Synchronized
     fun setEnabled(on: Boolean): UpdateMirrorError? {
         guard()?.let { return it }
-        if (_enabled.value == on) return null
-        return commit(on, _mirrors.value)
+        if (!_enabled.value) return null
+        return commit(false, _mirrors.value)
     }
 
     @Synchronized
@@ -152,7 +152,7 @@ class UpdateMirrorStore(
     }
 
     private fun publish(enabled: Boolean, mirrors: List<UpdateMirror>) {
-        _enabled.value = enabled
+        _enabled.value = false
         _mirrors.value = mirrors
         _unreadable.value = false
         loaded = true
@@ -238,11 +238,7 @@ object UpdateMirrors {
      * 预设:2026-11-15 实测能下载 Mika 发布附件的服务。地址只保留协议、主机和路径,末尾补斜杠;
      * 完整下载地址是 `prefix + https://github.com/...`。前两个还能用于检查更新(一个走 API,一个走发布页)。
      */
-    val PRESETS = listOf(
-        UpdateMirror("preset-gh-proxy", "GH-Proxy", "https://gh-proxy.com/"),
-        UpdateMirror("preset-ghfast", "GhFast", "https://ghfast.top/"),
-        UpdateMirror("preset-ghproxy-net", "GhProxy.net", "https://ghproxy.net/"),
-    )
+    val PRESETS: List<UpdateMirror> = emptyList()
 
     /**
      * 把用户输入的镜像地址规范成 `https://主机[:端口][/路径]/`:

@@ -30,7 +30,7 @@ import java.time.format.DateTimeFormatter
  * [vendorPermissions] 是部分系统另加的权限(安卓原版没有):系统里定义了才算这一组要的,见 [ShellBroker.permissionsOf]。
  */
 internal enum class Access(val permissions: List<String>, val appOps: List<String> = emptyList(), val vendorPermissions: List<String> = emptyList()) {
-    Sms(listOf(Manifest.permission.READ_SMS, Manifest.permission.SEND_SMS, Manifest.permission.RECEIVE_SMS), listOf("WRITE_SMS")),
+    Sms(listOf(Manifest.permission.SEND_SMS)),
     CallLog(listOf(Manifest.permission.READ_CALL_LOG, Manifest.permission.WRITE_CALL_LOG)),
     Contacts(listOf(Manifest.permission.READ_CONTACTS, Manifest.permission.WRITE_CONTACTS)),
     Calendar(listOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)),
@@ -121,21 +121,11 @@ internal class ShellBroker(
      * 缺哪项补哪项;都有了就不碰助手。返回此刻运行时权限是否都有了(权限操作不核对,只尽力设)。
      * 权限操作设过一次就记下,之后不再经助手;[recheck] 为真(刚碰到 SecurityException)时不信这个记录,再设一次。
      */
-    suspend fun ensure(access: Access, recheck: Boolean = false): Boolean {
-        val permissions = permissionsOf(access)
-        val missing = permissions.filterNot(::has)
-        val commands = grantCommands(pkg, user, missing, access.appOps, access in opsApplied, recheck)
-        if (commands.isEmpty()) return true
-        commands.forEach { run(it) }
-        if (access.appOps.isNotEmpty()) opsApplied += access
-        return permissions.all(::has)
-    }
+    // Permission changes require a user action in Android Settings. Never call pm grant/appops here.
+    suspend fun ensure(access: Access, recheck: Boolean = false): Boolean = permissionsOf(access).all(::has)
 
-    /** 内置助手连上时一次补齐([PhoneDataAutoGrant]):每一组都试一次,返回没授上的权限。 */
-    suspend fun ensureAll(): List<String> {
-        Access.entries.forEach { ensure(it, recheck = true) }
-        return Access.entries.flatMap(::permissionsOf).distinct().filterNot(::has)
-    }
+    suspend fun ensureAll(): List<String> =
+        Access.entries.flatMap(::permissionsOf).distinct().filterNot(::has)
 
     private companion object {
         val opsApplied = java.util.Collections.synchronizedSet(mutableSetOf<Access>())

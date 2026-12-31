@@ -72,6 +72,7 @@ class UpdateChecker(
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
     /** 本机支持的 ABI(Build.SUPPORTED_ABIS),用来挑发布里合适的 APK;为空时取全架构包。 */
     private val deviceAbis: List<String> = emptyList(),
+    private val updatesAllowed: Boolean = true,
 ) {
     private val _state = MutableStateFlow(UpdateState())
     val state: StateFlow<UpdateState> = _state.asStateFlow()
@@ -98,6 +99,7 @@ class UpdateChecker(
      * 不会再查一遍。
      */
     suspend fun autoCheck(): Boolean {
+        if (!updatesAllowed) return false
         val due = mutex.withLock {
             loadLocked()
             UpdateSchedule.due(lastAttempt, now()).also { if (it) lastAttempt = now() }
@@ -107,6 +109,10 @@ class UpdateChecker(
     }
 
     suspend fun check(manual: Boolean) {
+        if (!updatesAllowed) {
+            if (manual) _state.update { it.copy(status = CheckStatus.Failed, manualRounds = it.manualRounds + 1) }
+            return
+        }
         mutex.withLock {
             loadLocked()
             if (manual) _state.update { it.copy(status = CheckStatus.Checking) }

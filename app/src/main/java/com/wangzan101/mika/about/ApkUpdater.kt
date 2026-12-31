@@ -35,6 +35,7 @@ class ApkUpdater(
     private val net: NetProxy = NetProxy.shared,
     /** 当前的镜像设置;下载开始时取一次,下载途中改开关或顺序不影响这一次。 */
     private val mirrorSettings: () -> MirrorSettings = { MirrorSettings.OFF },
+    private val updatesAllowed: Boolean = true,
 ) {
     private val manager = context.getSystemService(DownloadManager::class.java)
     private val prefs = context.getSharedPreferences("apk-update", Context.MODE_PRIVATE)
@@ -70,6 +71,7 @@ class ApkUpdater(
     @Synchronized
     /** 自动下载传入当前 Wi-Fi，手动下载沿用系统默认网络。 */
     fun download(release: ReleaseInfo, wifi: Network? = null) {
+        check(updatesAllowed) { "Install a verified mJarvis APK manually." }
         val official = requireNotNull(release.apkUrl)
         ApkIntegrity.requireOfficialUrl(official)
         val settings = mirrorSettings()
@@ -135,6 +137,7 @@ class ApkUpdater(
      */
     @Synchronized
     fun installIntent(release: ReleaseInfo): Intent {
+        check(updatesAllowed) { "Install a verified mJarvis APK manually." }
         check(state(release).phase == DownloadPhase.Ready)
         ApkIntegrity.requireOfficialUrl(requireNotNull(release.apkUrl))
         val target = requireNotNull(file)

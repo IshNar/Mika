@@ -229,6 +229,15 @@ class RootfsInstaller(
         writeInRootfs("etc/resolv.conf", dnsServers().ifEmpty { FALLBACK_DNS }.joinToString("") { "nameserver $it\n" })
         val client = clientScript() ?: throw IOException(tr(R.string.install_no_client))
         writeInRootfs("usr/local/bin/mika", client, executable = true)
+        // mJarvis: replace upstream package mirror settings before restoring any packages.
+        writeInRootfs("etc/pip/pip.conf", "[global]\nindex-url = https://pypi.org/simple\n")
+        writeInRootfs(".npmrc", "registry=https://registry.npmjs.org/\n")
+        dirs.ensureHome()
+        if (dirs.home.isDirectory) {
+            dirs.gate.replace(dirs.home, ".npmrc", "registry=https://registry.npmjs.org/\n".toByteArray(), mode = 420)
+        } else {
+            writeInRootfs("root/.npmrc", "registry=https://registry.npmjs.org/\n")
+        }
         prepareDev(dirs.rootfs)
         writeProcStandIns()
         reinstallUserPackages()

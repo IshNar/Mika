@@ -23,16 +23,16 @@ internal class AutomaticUpdates(context: Context, private val updater: ApkUpdate
     private val connectivity = context.getSystemService(ConnectivityManager::class.java)
     private val prefs = context.getSharedPreferences("automatic-updates", Context.MODE_PRIVATE)
     // 默认开着:连着 Wi-Fi 时后台下好,装前照样问;自己关过的人存着 false,保持关闭
-    private val _enabled = MutableStateFlow(prefs.getBoolean("enabled", true))
+    private val _enabled = MutableStateFlow(false)
     val enabled = _enabled.asStateFlow()
     private val _ready = MutableStateFlow<ReleaseInfo?>(null)
     val ready = _ready.asStateFlow()
     private var dismissedUrl: String? = null
 
     fun setEnabled(enabled: Boolean) {
-        prefs.edit().putBoolean("enabled", enabled).apply()
-        _enabled.value = enabled
-        if (!enabled) _ready.value = null
+        prefs.edit().putBoolean("enabled", false).apply()
+        _enabled.value = false
+        _ready.value = null
     }
 
     /** 自动更新开着、这一版也没被删过:连上 Wi-Fi 会自己下。 */

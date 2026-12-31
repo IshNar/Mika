@@ -24,12 +24,12 @@ const val PHONE_DATA = "phonedata"
 /** 读哪类数据;App 侧按这些名字分发。 */
 object PhoneDataKinds {
     val read = listOf(
-        "sms", "sms_code", "sms_thread", "call_log", "contacts", "contact", "calendar", "health", "media",
+        "call_log", "contacts", "contact", "calendar", "health", "media",
         "clipboard", "device_status", "location", "app_usage", "app_storage", "apps", "system_setting", "notifications", "system_audio",
     )
     val write = listOf(
-        "sms_insert", "sms_mark_read", "sms_delete", "call_log_delete", "contact_save", "contact_delete",
-        "calendar_save", "calendar_delete", "health_write", "clipboard", "system_setting", "toggle", "app", "screen",
+        "call_log_delete", "contact_save", "contact_delete",
+        "calendar_save", "calendar_delete", "health_write", "clipboard", "toggle", "app", "screen",
     )
     /** 删掉一条短信、通话记录、联系人、日程:收不回,但照做不问(审批记录里记下)。 */
     val irreversible = setOf("sms_delete", "call_log_delete", "contact_delete", "calendar_delete")
@@ -108,9 +108,9 @@ internal object PhoneDataRead : PhoneDataTool {
     override val def = ToolDef("phone_data_read", Prompts.tool("phone_data_read"), mapOf(
         "kind" to str("What to read.", PhoneDataKinds.read),
     ) + commonProps + mapOf(
-        "type" to str("Sub-type: health record type (steps, heart_rate, sleep, distance, calories, weight...), media type (image, video, audio, file), sms box (inbox, sent, draft, all), setting namespace (system, secure, global)."),
+        "type" to str("Sub-type: health record type (steps, heart_rate, sleep, distance, calories, weight...), media type (image, video, audio, file), setting namespace (system, secure, global)."),
         "key" to str("Setting key for system_setting; package name for app_usage or apps."),
-        "seconds" to int("system_audio: how long to record (default 15); sms_code: how long to wait for the code (default 60). 1-600.", 1, 600),
+        "seconds" to int("system_audio: how long to record (default 15). 1-600.", 1, 600),
     ), listOf("kind"))
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
@@ -129,11 +129,11 @@ internal object PhoneDataWrite : PhoneDataTool {
     override val def = ToolDef("phone_data_write", Prompts.tool("phone_data_write"), mapOf(
         "kind" to str("What to change.", PhoneDataKinds.write),
         "id" to str("Item id to change or delete (message, thread, call, contact, event)."),
-        "op" to str("For app: force_stop, disable, enable, uninstall, clear_data, grant, revoke. For toggle/screen: on, off, lock, brightness, or the value to set."),
+        "op" to str("For app: force_stop, disable, enable, uninstall, clear_data. For toggle/screen: on, off, lock, brightness, or the value to set."),
         "type" to str("system_setting only: setting namespace (default system).", listOf("system", "secure", "global")),
-        "target" to str("Package name (app), toggle name (wifi, bluetooth, mobile_data, airplane, location, nfc, dnd, auto_rotate), setting key, or permission for grant/revoke."),
+        "target" to str("Package name (app), toggle name (wifi, bluetooth, mobile_data, airplane, location, nfc, dnd, auto_rotate), or setting key."),
         "value" to str("New value: setting value, clipboard text, brightness 0-255, sms body..."),
-        "fields" to anyObject("Fields for saving: contact {name, phones[], emails[], org, note}; calendar {title, start, end, all_day, location, description, reminder_minutes}; sms_insert {address, body, box: inbox|sent|draft, date}; health_write {type, value, start, end, unit}."),
+        "fields" to anyObject("Fields for saving: contact {name, phones[], emails[], org, note}; calendar {title, start, end, all_day, location, description, reminder_minutes}; health_write {type, value, start, end, unit}."),
     ), listOf("kind"))
 
     override fun approvalRisk(args: JsonObject): ApprovalRisk {
@@ -141,7 +141,6 @@ internal object PhoneDataWrite : PhoneDataTool {
         val op = (args["op"] as? JsonPrimitive)?.contentOrNull
         val reset = kind == "app" && op in PhoneDataKinds.resetAppOps
         if (!reset && kind !in PhoneDataKinds.irreversible) return ApprovalRisk(ActionRisk.Change)
-        if (!reset) return ApprovalRisk(ActionRisk.Irreversible)
         val what = listOfNotNull(kind, op, (args["target"] as? JsonPrimitive)?.contentOrNull, (args["id"] as? JsonPrimitive)?.contentOrNull).joinToString(" ")
         return ApprovalRisk(ActionRisk.Irreversible, ask = ConfirmationRequest(IrrevAction.delete, what, "$label:$what", null, "mika:$PHONE_DATA"))
     }
@@ -149,6 +148,7 @@ internal object PhoneDataWrite : PhoneDataTool {
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
         val kind = a.str("kind")!!
         if (kind !in PhoneDataKinds.write) throw ArgError("kind", "one of ${PhoneDataKinds.write.joinToString()}")
+        if (kind == "app" && a.str("op") in setOf("grant", "revoke")) return fail("blocked_sensitive", "Change app permissions yourself.")
         return guarded { ctx[PhoneDataCapability.KEY]!!.port.write(kind, a.o) }
     }
 
@@ -169,7 +169,11 @@ internal object SmsSend : PhoneDataTool {
     ), listOf("to", "text"))
 
     /** 发出去收不回,照做不问(审批记录里记下)。 */
-    override fun approvalRisk(args: JsonObject) = ApprovalRisk(ActionRisk.Irreversible)
+    override fun approvalRisk(args: JsonObject): ApprovalRisk {
+        val content = "SMS to " + ((args["to"] as? JsonPrimitive)?.contentOrNull ?: "") + ": " +
+            ((args["text"] as? JsonPrimitive)?.contentOrNull ?: "")
+        return ApprovalRisk(ActionRisk.Irreversible, ask = ConfirmationRequest(IrrevAction.send, content, args.toString(), null, "mjarvis:sms"))
+    }
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
         val to = a.str("to", min = 3, max = 40)!!

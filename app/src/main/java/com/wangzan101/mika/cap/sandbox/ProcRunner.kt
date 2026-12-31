@@ -28,6 +28,7 @@ object ProcRunner {
         "MIKA_BRIDGE", "MIKA_TOKEN", "MIKA_CONVERSATION", "TERM", "HISTFILE",
         "http_proxy", "https_proxy", "all_proxy", "no_proxy",
         "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY",
+        "PIP_INDEX_URL", "PIP_TRUSTED_HOST", "PIP_CONFIG_FILE", "NPM_CONFIG_REGISTRY",
     )
 
     /** 用户、配置能加进沙箱环境的名字:格式合法,且不是 Mika 自己填的那些。 */
@@ -87,6 +88,10 @@ object ProcRunner {
         put("PATH", PATH)
         put("LANG", "C.UTF-8")
         put("TMPDIR", "/tmp")
+        put("PIP_INDEX_URL", "https://pypi.org/simple")
+        put("PIP_TRUSTED_HOST", "")
+        put("PIP_CONFIG_FILE", "/etc/pip/pip.conf")
+        put("NPM_CONFIG_REGISTRY", "https://registry.npmjs.org/")
         // 每次启动都读取手机当前时区;Alpine 的 libc 不会读取 Android 的系统时区。
         put("TZ", timezone())
         bridgeName?.let { put("MIKA_BRIDGE", it) }

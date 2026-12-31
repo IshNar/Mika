@@ -93,7 +93,7 @@ internal object Refusals {
         put("ok", false); put("error", "confirmation_required")
         put("action", hit.action.name); put("matched", hit.matched)
         put("message", if (hit.action == IrrevAction.pay) "This step is a payment, so it was not run. $PAYMENT_TAKEOVER"
-            else "This step spends money (${hit.action.name}), so it was not run. First call request_confirmation saying where, what is bought and how much it costs, and do it after the user approves. $SINGLE_USE")
+            else "This step requires approval (${hit.action.name}), so it was not run. First call request_confirmation with the exact target and proposed action, including any cost, then proceed only after approval. $SINGLE_USE")
         put("recoverable", true); put("counts_as_failure", false)
     }
 

@@ -66,7 +66,7 @@ class RootControl(context: Context, private val scope: CoroutineScope, private v
     }
 
     /** 看门狗看的:只有用户请求过并且 su 已确认过 shell 身份,Root 启动才是 Ready。 */
-    fun rootStart(): RootStart = RootStart.of(_state.value.startRequested, suPresent(), answer(KEY_START_ANSWER))
+    fun rootStart(): RootStart = RootStart.Off
 
     /** 看门狗起助手时 su 的答复;null 是用户明确重试后忘掉上一次答复。 */
     fun setStartAnswer(a: SuAnswer?) {
@@ -112,7 +112,7 @@ class RootControl(context: Context, private val scope: CoroutineScope, private v
     }
 
     /** Agent 能用 root 工具:用户打开了、su 答应过、su 还在。 */
-    fun commandsAllowed(): Boolean = _state.value.commands && answer(KEY_COMMANDS_ANSWER) == SuAnswer.Granted && suPresent()
+    fun commandsAllowed(): Boolean = false
 
     /** 打开或关掉「允许 Mika 执行 root 命令」。打开时以 root 问 su 一次,答应了才打开。 */
     fun setCommands(on: Boolean) {

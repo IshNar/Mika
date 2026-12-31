@@ -17,7 +17,7 @@
     <string name="calls_summary_pending">Pending</string>
     <string name="calls_summary_done">Done</string>
     <string name="calls_summary_unknown">Unknown</string>
-    <string name="app_name" translatable="false">Mika</string>
+    <string name="app_name" translatable="false">mJarvis</string>
     <string name="a11y_service_description">This system permission lets Mika read and operate what\'s on any screen. Mika uses it only on its own virtual screen to do the tasks you give it, and acts on your main screen only when you hand it a task there.</string>
     <string name="channel_attention">Needs you</string>
     <string name="takeover_title">Needs you</string>
@@ -215,4 +215,7 @@
     <string name="star_go_github">Star on GitHub</string>
     <string name="star_done">I already starred it</string>
     <string name="star_later">Maybe later</string>
+    <string name="mjarvis_locked_safety">For security, unlock the phone yourself. mJarvis does not store the screen-lock credential.</string>
+    <string name="mjarvis_manual_permissions">Android app permissions</string>
+    <string name="mjarvis_manual_permissions_hint">Grant only the permissions needed for features you use.</string>
 </resources>

@@ -4,19 +4,19 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class AdbPairingNameTest {
-    private val appId = "com.wangzan101.mika"
+    private val appId = "com.ishnar.mjarvis"
 
     @Test
     fun defaultPackageKeepsOriginalName() {
-        assertEquals("mika@Pixel 8", adbPairingName(appId, "Pixel 8"))
-        assertEquals("mika@", adbPairingName(appId, ""))
+        assertEquals("mJarvis@Pixel 8", adbPairingName(appId, "Pixel 8"))
+        assertEquals("mJarvis@", adbPairingName(appId, ""))
     }
 
     @Test
     fun sideBySideInstallsIncludeThePackageSuffix() {
-        assertEquals("mika-dev@Pixel 8", adbPairingName("$appId.dev", "Pixel 8"))
-        assertEquals("mika-logs@Pixel 8", adbPairingName("$appId.logs", "Pixel 8"))
-        assertEquals("mika-qa.beta@Pixel 8", adbPairingName("$appId.qa.beta", "Pixel 8"))
-        assertEquals("mika-dev@", adbPairingName("$appId.dev", ""))
+        assertEquals("mJarvis-dev@Pixel 8", adbPairingName("$appId.dev", "Pixel 8"))
+        assertEquals("mJarvis-logs@Pixel 8", adbPairingName("$appId.logs", "Pixel 8"))
+        assertEquals("mJarvis-qa.beta@Pixel 8", adbPairingName("$appId.qa.beta", "Pixel 8"))
+        assertEquals("mJarvis-dev@", adbPairingName("$appId.dev", ""))
     }
 }
