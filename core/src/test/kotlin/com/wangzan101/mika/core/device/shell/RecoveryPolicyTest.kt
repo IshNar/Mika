@@ -128,4 +128,13 @@ class RecoveryPolicyTest {
         // 打开过,但授权没了(被系统或用户收回):如实报出来,不去硬写
         assertEquals(BootRestore.Gate.PermissionMissing, BootRestore.gate(sdkInt = 34, consent = on, holdsPermission = false))
     }
+
+    @Test
+    fun bootRestoreDeclineOverridesStaleAppliedPermission() {
+        val capability = RecoveryCapability.RestoreAfterReboot
+        val stale = RecoveryConsent(applied = setOf(capability), declined = setOf(capability))
+        for (holdsPermission in listOf(true, false)) {
+            assertEquals(BootRestore.Gate.Skip, BootRestore.gate(36, stale, holdsPermission))
+        }
+    }
 }

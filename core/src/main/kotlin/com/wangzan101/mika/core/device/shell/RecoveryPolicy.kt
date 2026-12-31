@@ -81,14 +81,16 @@ object RecoveryPolicy {
     }
 }
 
-/** 开机时「重启后自动恢复」要不要动手:看它是否已经生效(默认打开、补上过的也算),不看用户有没有拨过开关。 */
+/** A stale applied permission must never override declined reboot recovery. */
 object BootRestore {
     const val MIN_SDK = 31
 
     enum class Gate { Act, Skip, PermissionMissing }
 
     fun gate(sdkInt: Int, consent: RecoveryConsent, holdsPermission: Boolean): Gate = when {
-        sdkInt < MIN_SDK || !consent.isApplied(RecoveryCapability.RestoreAfterReboot) -> Gate.Skip
+        sdkInt < MIN_SDK ||
+            !consent.wants(RecoveryCapability.RestoreAfterReboot) ||
+            !consent.isApplied(RecoveryCapability.RestoreAfterReboot) -> Gate.Skip
         !holdsPermission -> Gate.PermissionMissing
         else -> Gate.Act
     }

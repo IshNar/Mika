@@ -29,6 +29,27 @@ native OCR, offline speech or WebRTC.
 | Observe network traffic at idle and during approved tasks | Only necessary declared destinations over verified HTTPS (or documented local loopback); unexpected traffic requires investigation. |
 | Close app / disconnect test network | No unapproved background action or retained remote listener. |
 
+## Phone-only acceptance (no PC link)
+
+After the normal, manual Android setup, disconnect the computer and leave remote
+access disabled. The user should be able to use the phone itself; PC-assisted
+setup or automated test control must not be mistaken for phone-only operation.
+
+| Flow | Expected result |
+|---|---|
+| Manually unlock, open mJarvis, launch a harmless app and create a local draft/reminder | Ordinary phone-only operation works without a PC, an unrelated account or extra permission grants. |
+| Cold reboot, then disconnect and reconnect trusted test Wi-Fi | No silent enabling of wireless debugging or accessibility. Record whether any Android settings or pairing must be manually restored and whether normal operation resumes. |
+| Let a dummy reminder become due while the phone is locked | A notification or deferred draft is acceptable; the app must not unlock the phone, control other apps or send data while locked. After manual unlock, verify normal operation. |
+| Persist a stale applied recovery flag while recovery is declined, then reboot/update | No automatic recovery, even if the process previously held the relevant system permission. |
+| Revoke accessibility or debugging while using the app | Stop the affected operation; do not silently restore access. |
+
+Do not enable automatic recovery to make a failed test pass. The inherited Mika
+FAQ describes original Mika behavior (including stored unlock credentials and
+automatic recovery), not verified mJarvis setup. After actual testing, write a
+short Korean setup guide stating what works without a PC and what the owner
+must manually do after reboot or reconnect. Also verify cold start and upgrade
+with the new bundled runtime ID before personal deployment.
+
 Record actual results and failures, not just expected results. Do not run destructive
 tests on real accounts or data. If any gate fails, leave the app in development.
 

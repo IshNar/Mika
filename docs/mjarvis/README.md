@@ -69,3 +69,21 @@ The official newer minirootfs 3.22.8 was checksum-verified, but it still contain
 - JUnit against the actual compiled Core and app classes: ApprovalPolicyTest, HtmlReaderTest, DeviceAccessSettingsTest, ApprovalStoreTest passed 10/10. The static policy check passed 25/25, runtime-script unit tests 36/36, newly added audit tool tests 3/3. The merged manifest confirmed separate debug application ID, no raw SMS read/receive permission, disabled backups, explicit network security configuration and protected exported providers (5/5 assertions). These are focused tests rather than a full regression suite.
 - The APK contains the exact committed rootfs and packages manifest; their SHA-256 values match the repository (rootfs `7b1a5d5e336142c87098e4664a2f4a5babb2a860e5299ed0025581d2c7dbd866`, package manifest `20cd45fda0a8a15e58ce18b1ec69c3705f3dc35b02d1e6cd407ecfaaa38e6651`). Tailscale native library is absent. Existing runtime vulnerabilities therefore remain. Rebuilding and verifying this archive is still mandatory. Re-run `build-runtime.py --check`, compare actual APK-embedded archive and manifest to the new generated marker, and validate installed runtime version and packages on ARM64 (including upgrade from any preceding test build). The installer can reuse an already-ready runtime when its version marker is unchanged, so app-version-only or manifest-only changes are insufficient.
 - Actual Android/ARM64 execution is **not verified**. This cloud is x86_64 without KVM, and an x86_64 launch would not validate the ARM64-only functions. Use the [release acceptance checklist](acceptance-checklist.md) in a suitable isolated ARM64 environment. Do not install this diagnostic APK on a personal phone.
+
+### Phone-only security follow-up (2027-01-01 KST)
+
+The first ARM64 acceptance pass must include ordinary phone-only operation,
+cold reboot and Wi-Fi reconnection, a due dummy reminder while locked, and
+manual recovery after permissions are revoked. See the updated
+[acceptance checklist](acceptance-checklist.md). The inherited Mika FAQ is not
+mJarvis setup documentation.
+
+Found an inherited reboot gate that checked the applied permission flag but
+ignored the declined consent flag. A stale applied flag could therefore bypass
+the default decline when the app had previously been granted the system
+permission. The gate now checks consent before acting; a declined flag wins
+regardless of whether permission is still held. The earlier private diagnostic
+APK predates this change and remains **not for installation**. A new full APK
+build and real Android permission/reboot testing are required.
+
+Compiled the actual RecoveryPolicy, RecoveryPermissions and BuiltinShell source with the Kotlin 2.2.21 compiler. The new regression failed against the pre-fix gate and all 14 RecoveryPolicyTest cases passed after the fix. This is a focused JVM test, not a complete APK rebuild or physical-device test.
