@@ -42,3 +42,21 @@ Before installing: resolve OSV advisories and pin/verify all Gradle/Go/Python de
 - Remove the inherited post-build signing task and its Mika key rotation lineage. mJarvis release output is unsigned until deliberately signed with an independent owner-controlled release key. For initial isolation tests use the local debug build only. Before personal deployment, create/store the independent release key securely off-repository, sign the aligned APK with Android SDK apksigner, and run `apksigner verify --verbose --print-certs` on the final APK to compare against the intended certificate fingerprint. Do not reuse the upstream key, debug-key lineage, passwords or upstream release workflow; never commit key material. No key has been generated and no APK has been signed.
 
 - Static branch checks: 25/25 invariants passed against the pinned baseline sources plus this patch, including API-36 toolchain pins and absence of the inherited release signing task. No full application build or signing was attempted in this follow-up.
+
+### Runtime dependency recheck (2026-12-31)
+
+Run `python3 tools/mjarvis_runtime_audit.py` manually to check the actual committed runtime manifest against the [OSV API](https://google.github.io/osv.dev/api/). It sends only public Alpine package names and versions, groups packages by source origin, and exits nonzero on a finding or an incomplete check. No scheduled CI workflow is added. Its three offline unit tests passed.
+
+The committed Alpine runtime currently contains 102 packages (75 unique source package/version pairs). All 75 pairs were checked; 52 unique advisories match 7 groups. The signature-verified official v3.22 APKINDEX has newer versions for each group; OSV returned no matches for those seven upgraded versions on this date.
+
+| Source origin | Bundled version | Signed-index candidate |
+|---|---|---|
+| busybox | 1.37.0-r20 | 1.37.0-r24 |
+| openssl | 3.5.9-r0 | 3.5.10-r0 |
+| expat | 2.10.0-r0 | 2.11.0-r0 |
+| libfontenc | 1.1.8-r0 | 1.1.10-r0 |
+| nodejs | 22.23.5-r0 | 22.24.0-r0 |
+| sqlite | 3.49.2-r1 | 3.49.2-r2 |
+| zlib | 1.3.2-r1 | 1.4-r0 |
+
+The official newer minirootfs 3.22.8 was checksum-verified, but it still contains the vulnerable base busybox/OpenSSL/zlib versions. The inherited builder keeps base packages from minirootfs even when the branch index is newer, so simply switching the minirootfs version is insufficient. Implement verified base package replacement (including file ownership, database, script/trigger integrity, and dependency closure), rebuild the archive from signed sources, and retest on isolated arm64. The scratch re-resolution was bounded and did not complete; no runtime archive or package lock was changed. The inherited sandbox build tools' 36 Python unit tests passed. Advisory matching does not imply every issue is reachable, and absence of matches does not establish safety.
