@@ -15,6 +15,9 @@ def check(name, result):
     print(("PASS " if result else "FAIL ") + name)
 
 check("application ID isolated", 'applicationId = "com.ishnar.mjarvis"' in read(R/"app/build.gradle.kts"))
+app_build = read(R/"app/build.gradle.kts")
+check("no upstream signing task or lineage", all(s not in app_build for s in ["signReleaseApks", "mikaReleaseStoreFile", "mikaOldStoreFile", "mika.lineage", "--next-signer"]))
+check("API 36 build toolchain pinned", 'compileSdk = 36' in app_build and 'agp = "8.10.1"' in read(R/"gradle/libs.versions.toml") and 'kotlin = "2.2.21"' in read(R/"gradle/libs.versions.toml"))
 check("launcher name", ET.parse(R/"app/src/main/res/values/strings.xml").find(".//string[@name='app_name']").text == "mJarvis")
 manifest=ET.parse(R/"app/src/main/AndroidManifest.xml").getroot()
 ns="{http://schemas.android.com/apk/res/android}"
