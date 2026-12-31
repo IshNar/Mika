@@ -27,3 +27,10 @@ Before installing: resolve OSV advisories and pin/verify all Gradle/Go/Python de
 - Compiled the actual `ApprovalPolicy`, `RunProvenance` and `DeviceAccessSettings` against their source-defined JVM types with the checksummed official Kotlin 2.1.20 compiler. JUnit ran 4 focused tests successfully (policy matrix / one-use approvals / device credentials rejected / old credentials discarded).
 - Compiled and executed the actual `ApprovalStore` and `AtomicFiles` persistence smoke test: fresh config, legacy autonomous=true and re-enable attempt all remained off.
 - These are focused JVM and static tests, not the entire Android or Gradle suite. Installation and runtime network tests have not been performed.
+
+### First dependency and compile follow-up
+
+- Upgrade jsoup 1.18.3 → 1.23.2 to address [GHSA-65r4-943x-97jj](https://osv.dev/vulnerability/GHSA-65r4-943x-97jj) and [GHSA-pmhh-3w7g-xqp8](https://osv.dev/vulnerability/GHSA-pmhh-3w7g-xqp8). Official Maven JAR checksum matched; actual existing HtmlReader regression tests passed (4/4).
+- Do not build or embed the Tailscale companion while public remote access is deliberately disabled. This reduces the APK attack surface and removes exposure to its currently flagged Go dependencies in that disabled module. Keep source and notices for a future reviewed reintroduction.
+- Full compile attempt: official Android SDK 36, build-tools 35.0.0, JDK 17 and Gradle 8.11.1 were independently downloaded and checksummed. Gradle failed during configuration resolving Android Gradle plugin 8.7.3 from official repositories; the Android source compiler was not reached. Retry with a normal verified Maven/Google Gradle connection; never disable TLS or use an untrusted mirror.
+- Tests above do not establish functional parity or safety of the full application. Remaining Linux runtime advisories require a fresh signed/rootfs build and network tests before real-device use.

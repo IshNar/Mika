@@ -613,7 +613,7 @@ SOFTWARE.
 ## jsoup
 
 - Project: https://jsoup.org/
-- Artifact: `org.jsoup:jsoup:1.18.3`
+- Artifact: `org.jsoup:jsoup:1.23.2`
 - License: MIT
 - Usage: 以库的形式依赖,未修改其代码;web_fetch 直接取页面时把 HTML 解析成可读文字
   (`core/src/main/kotlin/com/wangzan101/mika/core/search/HtmlReader.kt`)。
@@ -622,7 +622,7 @@ SOFTWARE.
 ```
 The MIT License
 
-Copyright (c) 2009-2025 Jonathan Hedley <https://jsoup.org/>
+Copyright (c) 2009-2026 Jonathan Hedley <https://jsoup.org/>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 documentation files (the "Software"), to deal in the Software without restriction, including without limitation
