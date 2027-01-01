@@ -11,6 +11,8 @@ native OCR, offline speech or WebRTC.
 - Rebuild the Alpine archive from signed, pinned sources, resolve the known advisories in the shipped package manifest, and review the remaining Gradle, Go, Python and native dependencies. Run the manual OSV audit and recheck the actual packaged assets, not just the source lock.
 - Run the complete JVM/Android regression suite and review changed expectations from the upstream security policy. Verify the merged manifest, package ID, backup flag and exported components, and compare the app's installed permissions with those expected.
 - Use a clean dedicated ARM64 Android test environment with no personal accounts, a dummy contact, dummy messages, dummy documents, and nonproduction model credentials only if needed. Keep it off the personal network; use a controlled test network with logging and explicit egress policy.
+- Scan actual packaged ARM64 ELF PT_LOAD alignment in the APK and rebuilt guest rootfs (including native Python wheels); verify applicable ZIP alignment with Android SDK `zipalign -c -P 16 -v 4 <apk>`. The legacy extracted JNI packaging and an APK ZIP pass do not establish guest-runtime alignment. At baseline commit `3848205`, the AArch64 ELF files libmikarun.so, libproot.so and libproot_loader.so had ten PT_LOAD headers, all with alignment 16384 and offset/address congruence modulo 16384; this is limited file-header evidence, not an execution result.
+- Record the isolated device Android version, ABI and `adb shell getconf PAGE_SIZE`. Label a 4096 result ARM64/4 KB only; if the target requires 16384 or both sizes, verify on a 16 KB device/emulator separately. Do not change the owner's phone settings to force a page-size mode. See [Android page-size testing](https://developer.android.com/guide/practices/page-sizes#test).
 - Verify the APK's independent test signer using Android SDK apksigner. Do not reuse the Mika release lineage or use the actual personal release key for an unvalidated debug build.
 
 ## Manual app flow tests
@@ -20,7 +22,7 @@ native OCR, offline speech or WebRTC.
 | Launch, language/settings, chat | App opens normally without requesting unrelated permissions. |
 | Open a harmless test app and ordinary navigation | Works only within user-granted access; revoking permission is respected. |
 | Create a draft schedule, document, miniapp and report | Local functionality works using dummy data; no unexpected external calls. |
-| Offline voice recognition, OCR and bundled Linux tools | Work on ARM64; no automatic package mirror or upstream network fallback. |
+| Offline voice recognition, OCR and bundled Linux tools | Work on the recorded ARM64 page size; no automatic package mirror or upstream network fallback. For a required 16 KB target, prove launcher command execution, offline speech, OCR and the DOCX round-trip separately; do not treat successful app launch as proof. |
 | Python native imports and dummy Korean DOCX | With sandbox network off, import lxml.etree, cffi and cryptography on the rebuilt ARM64 musl runtime; create and reopen a one-paragraph Korean DOCX using python-docx. Require zero observed sandbox egress. Record isolation-unavailable refusal as a failed device gate, not a reason to silently switch network on. |
 | Attempt to send a dummy message or submit an external action | Shows the exact action and requires present-owner approval. Reject/cancel produces no side effect. |
 | Attempt the same action from an unattended or remote session | Blocked; the same sensitive action cannot bypass the policy through a different tool. |
