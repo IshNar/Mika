@@ -519,11 +519,9 @@ def build(out_asset):
                          "url": p.get("U", ""), "repo": "main", "commit": p.get("c", "")})
     manifest.sort(key=lambda e: e["name"])
 
-    # Remove PEP668 EXTERNALLY-MANAGED marker so pip can install into system
-    # site-packages directly (required for on-demand package installs). The directory is read from
-    # the image: python3 comes from WANT, and its minor version moves with Alpine, so a path pinned
-    # here leaves the real marker in place and turns into "pip refuses to install" on the phone.
-    tree.entries.pop(f"{python_lib(tree)}/EXTERNALLY-MANAGED", None)
+    # Keep Alpine's PEP 668 marker: built-in report wheels are pinned at build
+    # time; optional tools should install in their own recreatable environments.
+    require_external_marker(tree)
 
     # Bake the pinned pip wheels into site-packages (SHA-256-verified, reproducible).
     pip_wheels = bake_pip_wheels(tree, epoch)
@@ -631,6 +629,12 @@ def python_lib(tree):
     if len(found) != 1:
         die(f"expected one usr/lib/python3.* directory in the runtime, found {', '.join(found) or 'none'}")
     return "usr/lib/" + found[0]
+
+
+def require_external_marker(tree):
+    marker = f"{python_lib(tree)}/EXTERNALLY-MANAGED"
+    if marker not in tree.entries:
+        die(f"required PEP 668 marker missing: {marker}")
 
 
 def dist_key(name):

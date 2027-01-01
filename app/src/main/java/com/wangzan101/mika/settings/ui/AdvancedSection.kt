@@ -142,6 +142,7 @@ fun AdvancedSettings() {
     AdvancedSection(
         status = status, networkAllowed = network, isolationIssue = state.isolationIssue != null,
         packagesToReview = if (status is SandboxStatus.Ready) state.packagesToReview else emptyList(),
+        pythonPackagesToReview = if (status is SandboxStatus.Ready) runCatching { state.pythonPackagesToReview }.getOrDefault(emptyList()) else emptyList(),
         onNetworkChange = {
             state.networkAllowed = it
             network = it
@@ -180,6 +181,7 @@ fun AdvancedSection(
     onClearWorkspace: (WorkspaceUsage) -> Unit = {},
     onClearAll: () -> Unit = {},
     packagesToReview: List<String> = emptyList(),
+    pythonPackagesToReview: List<String> = emptyList(),
 ) {
     if (status is SandboxStatus.Unsupported) return
     var confirming by remember { mutableStateOf(false) }
@@ -199,6 +201,11 @@ fun AdvancedSection(
             val preview = packagesToReview.take(20).joinToString(", ") { it.take(100) } +
                 if (packagesToReview.size > 20) " (+${packagesToReview.size - 20})" else ""
             Note(tr(R.string.sandbox_package_restore_review, preview), MikaTheme.colors.bad)
+        }
+        if (pythonPackagesToReview.isNotEmpty()) {
+            val preview = pythonPackagesToReview.take(20).joinToString(", ") { it.take(100) } +
+                if (pythonPackagesToReview.size > 20) " (+${pythonPackagesToReview.size - 20})" else ""
+            Note(tr(R.string.sandbox_python_restore_review, preview), MikaTheme.colors.bad)
         }
     }
 

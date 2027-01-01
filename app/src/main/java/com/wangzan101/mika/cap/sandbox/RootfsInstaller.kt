@@ -204,6 +204,13 @@ class RootfsInstaller(
             // 和上次没重装完的合在一起(中途被杀、换上后又从解包重来时,旧的那份已经是新的了)
             val pending = (readPending() + extra).distinct()
             if (pending.isNotEmpty()) writePending(pending)
+            // Legacy pip may have installed into the shared system environment. Preserve
+            // dependency intent (not executable files) before destroying the previous root.
+            val pythonReview = (state.pythonPackagesToReview +
+                PythonMigrationInventory.missingLegacyPip(dirs.rootfs, fresh, dirs.gate)).distinct().sorted()
+            if (pythonReview.isNotEmpty()) {
+                AtomicFiles.write(state.pythonRestoreReview, pythonReview.joinToString("\n", postfix = "\n"), durable = true)
+            }
             Files.move(dirs.rootfs.toPath(), old.toPath(), StandardCopyOption.ATOMIC_MOVE)
         }
         Files.move(fresh.toPath(), dirs.rootfs.toPath(), StandardCopyOption.ATOMIC_MOVE)

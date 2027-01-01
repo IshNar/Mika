@@ -49,6 +49,10 @@ class SandboxState internal constructor(
             if (packageRestoreReview.isFile) RootfsInstaller.worldEntries(packageRestoreReview.readText()) else emptyList()
         }.getOrDefault(emptyList())
 
+    internal val pythonRestoreReview get() = File(dirs.root, "python-restore-review")
+    val pythonPackagesToReview: List<String>
+        get() = if (pythonRestoreReview.isFile) RootfsInstaller.worldEntries(pythonRestoreReview.readText()) else emptyList()
+
     private var installing: SandboxStatus.Installing? = null
     private val _status = MutableStateFlow(read())
     val status: StateFlow<SandboxStatus> = _status.asStateFlow()

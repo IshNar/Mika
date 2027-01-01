@@ -192,6 +192,22 @@ class RootfsInstallerTest {
     }
 
     @Test
+    fun offlineUpgradeRecordsLegacyPipIntentWithoutCopyingExecutableTools() = runBlocking {
+        installer().install { _, _ -> }
+        val oldDist = File(dirs.rootfs, "usr/lib/python3.12/site-packages/optional_tool-1.0.dist-info").apply { mkdirs() }
+        File(oldDist, "METADATA").writeText("Name: optional-tool\nVersion: 1.0\n")
+        File(oldDist, "INSTALLER").writeText("pip\n")
+        val report = File(dirs.work, "c-conv1/report.docx").apply { parentFile?.mkdirs(); writeText("original dummy report") }
+        installer(bundle(makeBundle("two"), version = "v2"), restore = { error("offline upgrade must not download") }).install { _, _ -> }
+        assertEquals("original dummy report", report.readText())
+        assertFalse(oldDist.exists())
+        assertEquals(listOf("optional-tool==1.0"), state.pythonPackagesToReview)
+        assertEquals(SandboxStatus.Ready(network = false), state.status.value)
+        val restarted = SandboxState(dirs, File(tmp, "files/sandbox-settings.json")) { listOf("arm64-v8a") }
+        assertEquals(listOf("optional-tool==1.0"), restarted.pythonPackagesToReview)
+    }
+
+    @Test
     fun homeIsMovedOutOfRootfsOnlyOnceAndThenBound() {
         File(dirs.rootfs, "root").mkdirs()
         File(dirs.rootfs, "root/a").writeText("a")

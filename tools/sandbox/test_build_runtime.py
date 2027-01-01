@@ -150,6 +150,12 @@ class RuntimePythonTest(unittest.TestCase):
         tree, err, code, installed = self.bake(13, "example-1.0-py3-none-any.whl")
         self.assertEqual(0, code, err)
         self.assertIn(installed, tree.entries)
+        build_runtime.require_external_marker(tree)
+        marker = "usr/lib/python3.13/EXTERNALLY-MANAGED"
+        self.assertIn(marker, tree.entries)
+        tree.entries.pop(marker)
+        with self.assertRaises(SystemExit):
+            build_runtime.require_external_marker(tree)
 
     def test_a_wheel_built_for_another_cpython_is_refused(self):
         # lxml ships a cp312 wheel; unpacked into a 3.13 runtime it fails at import on the phone.

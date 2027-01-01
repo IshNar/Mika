@@ -287,3 +287,50 @@ The development branch still ships the old committed rootfs; no new APK or
 release has been published. Production builder changes, deterministic
 rebuild and `--check`, source notices, APK verification and isolated Android
 acceptance remain mandatory.
+
+### Protect built-in reports and preserve Python add-on intent (2027-01-01 KST)
+
+The old on-demand pip policy removed Alpine's EXTERNALLY-MANAGED marker and
+shared system site-packages with built-in report dependencies. Rootfs upgrade
+preserved home/workspaces but restored only Alpine apk world entries. A
+legacy optional Python wheel could disappear; an optional global installation
+could also overwrite or shadow built-in dependencies.
+
+The builder now requires and retains the PEP 668 marker. Bundled report
+dependencies remain pinned; optional tools should use a separate recreatable
+workspace environment with dependency intent and verified hashes. This is a
+package-management guard, not a security boundary against arbitrary scripts.
+Before replacing the old rootfs, the installer inventories ordinary legacy
+system-pip distributions (dist-info with INSTALLER=pip and valid Name/Version),
+compares exact identities against the new bundle, and durably records missing
+identities for Settings review. No old executable environment is copied, no
+automatic Python reinstall, no package source inferred and no network enabled.
+Malformed identified metadata aborts migration before old rootfs is removed.
+This does not discover packages in arbitrary --target paths, user-site or
+workspace venvs; preserve source/data and explicit dependency manifests, not
+the old environment. MCP package caches are also separated by the bundled
+runtime ID so old interpreter binaries are not mistaken for ready packages.
+
+Verified in a network-less host experiment with the actual previously shipped
+3.22.7 rootfs and the recovered 3.25.1 prototype archive: installed an original
+harmless local wheel using old guest Python 3.12.16 (pip QEMU musl probe adapter),
+confirmed its import from system site-packages, and retained a dummy Korean
+DOCX. The actual updated RootfsInstaller ran through a focused JVM harness
+with Android/native seams, swapped the actual archives in scratch, preserved
+the report byte-for-byte, recorded mjarvis-dummy-tool==1.0 without running apk
+or restoring Python, and removed the old executable files. Direct QEMU on the
+extracted new root reopened the retained report, confirmed docx 1.2.0 and lxml
+from Python 3.14 musllinux paths, and confirmed the optional tool was not
+globally importable.
+
+Separately restored the exact EXTERNALLY-MANAGED bytes from the verified
+3.25 Python APK into a scratch prototype copy: the original harmless global
+pip install was refused and an explicit isolated prefix install succeeded
+using only the local wheel; the default built-in import was unchanged.
+This used the host QEMU adapter and test-local PYTHONPATH, not a real Android
+MCP launch or a complete per-tool venv test. The stored prototype archive
+still predates this marker policy; the next deterministic build must retain
+the marker and must not suppress audit drift. All 32 focused installer/state/
+inventory JVM tests passed (the new integration test failed on the old
+installer), one focused actual MCP cache-version regression passed, and all
+46 sandbox Python tests passed. No rebuilt APK or device validation yet.

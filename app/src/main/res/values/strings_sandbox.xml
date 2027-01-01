@@ -26,4 +26,5 @@
     <string name="sandbox_reset">Reset environment</string>
     <string name="reset">Reset</string>
     <string name="sandbox_package_restore_review">Some optional packages could not be restored during an update. Review before reinstalling manually: %1$s</string>
+    <string name="sandbox_python_restore_review">Previous Python add-ons were not replayed automatically. Review and recreate needed tools in separate environments: %1$s</string>
 </resources>
