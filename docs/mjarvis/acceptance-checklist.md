@@ -9,11 +9,70 @@ native OCR, offline speech or WebRTC.
 
 - Build from the pinned mJarvis branch in an isolated environment. Record the commit, build command, toolchain, APK SHA-256 and signing certificate.
 - Rebuild the Alpine archive from signed, pinned sources, resolve the known advisories in the shipped package manifest, and review the remaining Gradle, Go, Python and native dependencies. Run the manual OSV audit and exact `tools/sandbox/check-runtime-closure.py` gate with a verified matching host apk-tools using the actual archive, expected SHA-256 and manifest. Reject conflicts, dependency mismatch and any proposed version/package change; metadata-only preflights are not archive checks. Recheck the actual packaged assets, not just the source lock.
-- Run the complete JVM/Android regression suite and review changed expectations from the upstream security policy. Verify the merged manifest, package ID, backup flag and exported components, and compare the app's installed permissions with those expected.
+- Run the relevant JVM/Android regression suites with explicit test scope; do not blindly execute network-enabled or destructive inherited tests. Review changed expectations from the upstream security policy. Verify the merged manifest, package ID, backup flag and exported components, and compare the app's installed permissions with those expected.
 - Use a clean dedicated ARM64 Android test environment with no personal accounts, a dummy contact, dummy messages, dummy documents, and nonproduction model credentials only if needed. Keep it off the personal network; use a controlled test network with logging and explicit egress policy.
 - Scan actual packaged ARM64 ELF PT_LOAD alignment in the APK and rebuilt guest rootfs (including native Python wheels); verify applicable ZIP alignment with Android SDK `zipalign -c -P 16 -v 4 <apk>`. The legacy extracted JNI packaging and an APK ZIP pass do not establish guest-runtime alignment. At baseline commit `3848205`, the AArch64 ELF files libmikarun.so, libproot.so and libproot_loader.so had ten PT_LOAD headers, all with alignment 16384 and offset/address congruence modulo 16384; this is limited file-header evidence, not an execution result.
 - Record the isolated device Android version, ABI and `adb shell getconf PAGE_SIZE`. Label a 4096 result ARM64/4 KB only; if the target requires 16384 or both sizes, verify on a 16 KB device/emulator separately. Do not change the owner's phone settings to force a page-size mode. See [Android page-size testing](https://developer.android.com/guide/practices/page-sizes#test).
 - Verify the APK's independent test signer using Android SDK apksigner. Do not reuse the Mika release lineage or use the actual personal release key for an unvalidated debug build.
+
+
+## First isolated device smoke run
+
+Only after a data-free test handset or a specific hosted device has been
+approved, and the two private APKs have been matched by their SHA-256 and
+test-signing certificate, select its exact ADB serial. Do not auto-select
+the first attached phone. Before modifying the device, record the serial,
+Android release/API, ABI list (require `arm64-v8a` for this candidate),
+actual `getconf PAGE_SIZE` and free space in `/data`. Allow space for both
+APKs and more than twice the bundled runtime's file-byte limit after
+installation. Keep the personal phone and accounts out of this session.
+
+Example read-only preflight, where `SERIAL` is the explicitly verified
+disposable device (not a placeholder to use blindly):
+
+```sh
+adb devices -l
+adb -s "$SERIAL" shell getprop ro.build.version.release
+adb -s "$SERIAL" shell getprop ro.build.version.sdk
+adb -s "$SERIAL" shell getprop ro.product.cpu.abilist
+adb -s "$SERIAL" shell getconf PAGE_SIZE
+adb -s "$SERIAL" shell df -k /data
+```
+
+On that approved clean device, install only the matched development app and
+its instrumentation APK. Discover the actual runner rather than assuming
+it (the candidate expects target `com.ishnar.mjarvis.dev` and runner
+`androidx.test.runner.AndroidJUnitRunner`):
+
+```sh
+adb -s "$SERIAL" shell pm list instrumentation com.ishnar.mjarvis.dev
+adb -s "$SERIAL" shell am instrument -w \
+  -e class com.wangzan101.mika.cap.sandbox.InstallDeviceTest \
+  com.ishnar.mjarvis.dev.test/androidx.test.runner.AndroidJUnitRunner
+```
+
+Require all four tests to execute and pass: fresh install with Python/Node
+and bridge, pinned package/marker/file audit, Korean DOCX reopen, and
+network-off IPv4 socket refusal. Save raw output; a skip, missing summary
+or install error is not a pass. `InstallDeviceTest` resets the sandbox in
+its BeforeClass hook; run it **before** adding any upgrade fixtures, and
+never rerun it on data whose preservation is under test.
+
+Do **not** run the inherited instrumentation APK without a class filter
+for the offline session. `MikarunDeviceTest.netOnAllowsTcp` deliberately
+probes external public hosts from the test process and sends plaintext
+HTTP from the sandbox; even a skipped test can attempt external traffic.
+It is not a production leak test. Keep it out of offline acceptance and
+do not use public probes as a substitute for explicit network tests.
+
+The four-test smoke pass does not establish actual apk database writes or
+automatic lifecycle triggers, Python MCP stdio launch, cold boot, ordinary
+phone-only operation, or independently monitored egress. Test these separately
+on the approved isolated setup. If a hosted reservation cannot independently
+monitor or isolate traffic, reboot and reconnect, or exercise the necessary
+permissions, label those gates incomplete and end the reservation rather
+than assuming a pass. Never enable network access or auto-recovery to
+turn a failure into a success.
 
 ## Manual app flow tests
 
