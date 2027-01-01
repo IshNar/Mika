@@ -438,3 +438,19 @@ reviewed candidate can be integrated through an authorized large-file
 repository workflow. The next release gate is testing on a data-free
 isolated ARM64 Android device, especially the apk-tools 3 PRoot database
 and lifecycle triggers, phone autonomy/permissions and Python MCP stdio.
+
+The selected app JVM tests compiled and ran through Gradle on the actual
+built source: 42/42 passed after replacing the two old upstream network
+test assertions (which expected public HTTP and user CAs) with tests
+requiring the deliberately hardened TLS default, exact loopback exceptions,
+and system-only trust even in debug. Specifically: NetworkSecurityConfig
+2/2, PythonMigrationInventory 2/2, RootfsInstaller 18/18,
+RootfsPackageRestore 7/7, SandboxState 5/5 and McpPackageManager 8/8.
+The main APK hash did not change after updating test-only code. Android
+instrumentation package SHA-256
+`6082c390c8f683d9618cf468378c388d41db96eaae16b479a0b984fc90c2f2db`,
+same debug signing certificate; CRC and signature verified, no actual
+device tests executed. Inherited compatibility with user-installed CAs
+or LAN HTTP is intentionally restricted; any later opt-in exception needs
+a separate scoped security design rather than relaxing these regression
+checks.
