@@ -3,39 +3,55 @@ package com.wangzan101.mika
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.w3c.dom.Document
 import org.w3c.dom.Element
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
-/**
- * 网络安全配置的守护:企业内网自建服务靠这两条声明直连(明文 http + 用户安装的 CA),
- * 删掉任何一条都会退化成「只信系统证书的加密端点」,#361 的场景重新连不上。
+/** mJarvis only trusts system CAs and permits cleartext for direct loopback endpoints.
+ * A custom CA or LAN HTTP endpoint needs its own reviewed, explicit opt-in path.
  */
 class NetworkSecurityConfigTest {
 
-    private fun baseConfig(): Element {
+    private fun config(): Document {
         val file = File("src/main/res/xml/network_security_config.xml")
         assertTrue("network security config not found from ${File(".").absolutePath}", file.exists())
-        val doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file)
+        return DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file)
+    }
+
+    private fun baseConfig(doc: Document): Element {
         val configs = doc.getElementsByTagName("base-config")
         assertEquals("expected exactly one base-config", 1, configs.length)
         return configs.item(0) as Element
     }
 
-    /** 用户自己在本机或局域网跑的模型服务多半只有 http,这条删了它们全连不上。 */
     @Test
-    fun cleartextStaysPermitted() {
-        assertEquals("true", baseConfig().getAttribute("cleartextTrafficPermitted"))
+    fun cleartextDeniedByDefaultWithExactLoopbackExceptions() {
+        val doc = config()
+        assertEquals("false", baseConfig(doc).getAttribute("cleartextTrafficPermitted"))
+        val configs = doc.getElementsByTagName("domain-config")
+        assertEquals("one explicit loopback-only exception", 1, configs.length)
+        val loopback = configs.item(0) as Element
+        assertEquals("true", loopback.getAttribute("cleartextTrafficPermitted"))
+        val domains = loopback.getElementsByTagName("domain")
+        val names = (0 until domains.length).map {
+            val domain = domains.item(it) as Element
+            assertEquals("false", domain.getAttribute("includeSubdomains"))
+            domain.textContent.trim()
+        }
+        assertEquals(3, names.size)
+        assertEquals(setOf("localhost", "127.0.0.1", "::1"), names.toSet())
+        assertEquals(3, doc.getElementsByTagName("domain").length)
     }
 
-    /**
-     * 公司内部 CA 签发的自建端点(GPUStack/vLLM 一类)全靠用户 CA 这条:显式声明锚点后系统默认
-     * 不再接受用户证书,普通用户没有 root 装不进系统信任区。装 CA 需用户在系统设置里主动操作。
-     */
     @Test
-    fun trustAnchorsIncludeUserInstalledCertificates() {
-        val anchors = baseConfig().getElementsByTagName("certificates")
-        val sources = (0 until anchors.length).map { (anchors.item(it) as Element).getAttribute("src") }
-        assertEquals(setOf("system", "user"), sources.toSet())
+    fun onlySystemCertificatesAreTrustedEvenInDebugConfig() {
+        val doc = config()
+        val base = baseConfig(doc)
+        val anchors = base.getElementsByTagName("certificates")
+        assertEquals(1, anchors.length)
+        assertEquals("system", (anchors.item(0) as Element).getAttribute("src"))
+        assertEquals("no additional trust anchors", 1, doc.getElementsByTagName("certificates").length)
+        assertEquals("no debug trust override", 0, doc.getElementsByTagName("debug-overrides").length)
     }
 }

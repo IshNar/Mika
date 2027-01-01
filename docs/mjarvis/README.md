@@ -402,9 +402,39 @@ BundledRuntime.kt. Rootfs SHA-256:
 The independent archive closure checker verified all 103 concrete
 packages with apk-tools 3.0.15-r0 and no proposed package changes.
 Both final host package audits reported no drift. The candidate checkpoint
-is private and is not an APK. A clean one-command end-to-end rebuild
-with the final builder's --check, native/device validation and source
-collection remain. All 50 host sandbox Python tests pass. The candidate device
+is private and is not an APK. A separate clean end-to-end run of the final builder's --check then
+matched all three artifacts byte-for-byte. The actual JVM RootfsExtractor
+reported 7633 files, 1226 directories, 854 symlinks, zero skipped entries
+on these bytes; the re-extracted archive passed ARM64 QEMU native lxml,
+cffi and cryptography operations, Korean DOCX/XLSX round-trips and Node
+26.15.1. Package file audit again reported no drift. All 252 AArch64 ELF
+files passed the 16 KiB PT_LOAD preflight. These are host results, not
+Android device acceptance; native/device validation and source collection
+remain. All 50 host sandbox Python tests pass. The candidate device
 test checks apk-tools 3 for Alpine 3.25, retains the file-audit check and
 requires the Python marker; successful Android package writes and automatic
 triggers still must be demonstrated before any personal phone installation.
+
+### Development APK using verified Alpine 3.25 candidate
+
+A private scratch checkout of source commit `09b6d99b7a9795e465a331ce53a5ce863df546e7`
+overlaid the exact three generated candidate files (rootfs, packages.json
+and BundledRuntime.kt). Gradle 8.11.1 / Temurin 17.0.21.1 / SDK 36 and
+build-tools 35 assembled the debug APK in 24m 8s. The app is
+`com.ishnar.mjarvis.dev` version `0.1.0-mjarvis-alpha01`, APK SHA-256
+`d147aa2fb72b1cff000e4dab2fe187d689014bd1fb5b9cef5bcac08941e1e831`,
+204,228,065 bytes. It passed APK Signature Scheme v2, archive CRC and
+`zipalign -c -P 16 -v 4`. The actual embedded runtime and package
+manifest matched the candidate byte-for-byte. Five merged-manifest/network
+assertions (including default TLS/system CA and exact loopback exceptions,
+backup off, no SMS read/receive, exported providers protected) and
+25/25 static policy assertions passed. The Android instrumentation APK
+also assembled and has the matching debug certificate. Neither APK has
+been installed or run on an Android device. The main Android APK and
+matching test APK are private engineering checkpoints, not releases.
+No personal or owner signing credentials were generated/shared.
+The original committed runtime asset remains unchanged until the
+reviewed candidate can be integrated through an authorized large-file
+repository workflow. The next release gate is testing on a data-free
+isolated ARM64 Android device, especially the apk-tools 3 PRoot database
+and lifecycle triggers, phone autonomy/permissions and Python MCP stdio.
