@@ -334,3 +334,35 @@ the marker and must not suppress audit drift. All 32 focused installer/state/
 inventory JVM tests passed (the new integration test failed on the old
 installer), one focused actual MCP cache-version regression passed, and all
 46 sandbox Python tests passed. No rebuilt APK or device validation yet.
+
+### Python MCP console entry points (2027-01-01 KST)
+
+The earlier pip prefix approach could install a console script and leave a
+ready marker even though its shebang still pointed to system Python and the
+package could not be imported. An original local console wheel reproduced
+this on the host using the actual previous McpPackageManager, with no
+injected PYTHONPATH: install returned success, then the executable failed
+with ModuleNotFoundError. The new Python cache layout uses a venv created at
+its final path with --without-pip; bundled pip's --python option installs
+into that environment. The console script is launched directly from its bin
+directory. Old prefix-only markers are not reused. Installation is serialized
+within the manager; nonzero, timed-out or system-killed setup commands fail
+without reporting a prepared prefix, and the ready-marker command is checked.
+The existing explicit install consent and network requirement remain, as
+does offline reuse of an already prepared cache. npm install arguments are
+unchanged.
+
+A focused JVM test using the updated actual provisioner and a real host
+process port under an isolated network namespace installed the original
+local console wheel, launched it without PYTHONPATH, and obtained initialize
+and tools/list responses for cold, cached and new-runtime launches.
+The test verified old prefix marker rejection and recovery after simulated
+marker-write failure. The same fixture failed on the previous provisioner.
+The reproducible fixture generator is under tools/sandbox/fixtures; its
+output wheel SHA-256 was ee3e3b142facaf647ec0069389d2975a0323399f35807bf3e356b9c27fec1353.
+The Alpine 3.25 ARM64 scratch guest successfully created a --without-pip
+venv, reported its own site-packages and kept the system marker. Its pip
+--python child execution was blocked by the host QEMU exec-format limitation.
+Do not classify this as an Android result; actual PRoot child execution and
+stdio connectivity are explicit device gates. No real user packages or
+credentials were used.

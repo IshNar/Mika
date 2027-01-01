@@ -61,6 +61,8 @@ class McpPackageManagerTest {
         val runs = mutableListOf<List<String>>()
         val markers = mutableSetOf<String>()
         var installExit = 0
+        var markerExit = 0
+        var venvExit = 0
         var installOutput = ""
         var block: CompletableDeferred<Unit>? = null
         var network = true
@@ -73,7 +75,8 @@ class McpPackageManagerTest {
             block?.await()
             return when (argv.firstOrNull()) {
                 "test" -> CommandResult(if (argv.last() in markers) 0 else 1, false, false, 1, "", 0, network)
-                "touch" -> { markers += argv.last(); CommandResult(0, false, false, 1, "", 0, network) }
+                "touch" -> { if (markerExit == 0) markers += argv.last(); CommandResult(markerExit, false, false, 1, "", 0, network) }
+                "python3" -> CommandResult(if ("venv" in argv) venvExit else installExit, false, false, 10, installOutput, 0, network)
                 "mkdir", "rm" -> CommandResult(0, false, false, 1, "", 0, network)
                 else -> CommandResult(installExit, false, false, 10, installOutput, 0, network)
             }
@@ -151,7 +154,7 @@ class McpPackageManagerTest {
         assertTrue(p2.markers.isEmpty())
         p2.installExit = 0
         m2.prepare("w", pypi, confirmed = true)
-        assertEquals(2, p2.runs.count { it.firstOrNull() == "python3" })
+        assertEquals(2, p2.runs.count { it.firstOrNull() == "python3" && "pip" in it })
     }
 
     @Test fun runtimeUpgradeDoesNotReusePreviousInterpreterCache() = runBlocking {
@@ -162,10 +165,37 @@ class McpPackageManagerTest {
         assertTrue(oldPrefix.single().contains("/3.22.7-old/"))
         val denied = assertThrowsSuspend(SandboxError::class.java) { current.prepare("w", pypi, confirmed = false) }
         assertEquals("mcp_package_consent", denied.code)
-        assertEquals(1, port.runs.count { it.firstOrNull() == "python3" })
+        assertEquals(1, port.runs.count { it.firstOrNull() == "python3" && "pip" in it })
         val newPrefix = current.prepare("w", pypi, confirmed = true)
         assertTrue(newPrefix.single().contains("/3.25.1-new/"))
-        assertEquals(2, port.runs.count { it.firstOrNull() == "python3" })
+        assertEquals(2, port.runs.count { it.firstOrNull() == "python3" && "pip" in it })
+    }
+
+    @Test fun prefixOnlyMarkerIsIgnoredAndSetupFailureIsNotReady() = runBlocking {
+        val port = FakePort()
+        val oldMarker = "/opt/mika/mcp-cache/${BundledRuntime.VERSION}/pypi-mcp-server-fetch-0.9.0/.ok"
+        port.markers += oldMarker
+        val manager = McpPackageManager(port)
+        assertEquals("mcp_package_consent", assertThrowsSuspend(SandboxError::class.java) {
+            manager.prepare("w", pypi, confirmed = false)
+        }.code)
+        port.venvExit = 1
+        assertEquals("mcp_package_install_failed", assertThrowsSuspend(SandboxError::class.java) {
+            manager.prepare("w", pypi, confirmed = true)
+        }.code)
+        assertTrue(port.runs.none { "pip" in it })
+        assertEquals(setOf(oldMarker), port.markers)
+        port.venvExit = 0
+        port.markerExit = 1
+        assertEquals("mcp_package_install_failed", assertThrowsSuspend(SandboxError::class.java) {
+            manager.prepare("w", pypi, confirmed = true)
+        }.code)
+        assertEquals(setOf(oldMarker), port.markers)
+        port.markerExit = 0
+        val prefix = manager.prepare("w", pypi, confirmed = true)
+        assertTrue(prefix.single().contains("/pypi-venv-v1-"))
+        port.network = false
+        assertEquals(prefix, manager.prepare("w", pypi, confirmed = false))
     }
 
     @Test fun networkOffAndUnsupportedPackageFailWithGuidance() = runBlocking {
@@ -207,10 +237,14 @@ class McpPackageManagerTest {
         for (f in listOf("--ignore-scripts", "--no-audit", "--no-fund", "--no-save")) assertTrue(f, f in npmInstall)
 
         val pypiPrefix = manager.prepare("w", pypi, confirmed = true)
-        assertEquals(listOf("/opt/mika/mcp-cache/${BundledRuntime.VERSION}/pypi-mcp-server-fetch-0.9.0/bin"), pypiPrefix)
-        val pypiInstall = port.runs.first { it.firstOrNull() == "python3" }
+        assertEquals(listOf("/opt/mika/mcp-cache/${BundledRuntime.VERSION}/pypi-venv-v1-mcp-server-fetch-0.9.0/bin"), pypiPrefix)
+        val pypiInstall = port.runs.first { it.firstOrNull() == "python3" && "pip" in it }
         assertTrue("mcp-server-fetch==0.9.0" in pypiInstall)
         assertTrue("--only-binary=:all:" in pypiInstall)
+        val cache = pypiPrefix.single().removeSuffix("/bin")
+        assertTrue(port.runs.contains(listOf("python3", "-m", "venv", "--without-pip", cache)))
+        assertEquals(listOf("python3", "-m", "pip", "--python", "$cache/bin/python", "install",
+            "mcp-server-fetch==0.9.0", "--only-binary=:all:"), pypiInstall)
 
         // 秘密绝不出现在 argv 前缀或安装命令里。
         for (argv in port.runs) assertFalse("secret must not reach argv", argv.any { it.contains("SECRET") })

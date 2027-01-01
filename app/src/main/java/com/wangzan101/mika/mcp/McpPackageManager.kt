@@ -5,6 +5,8 @@ import com.wangzan101.mika.core.cap.mcp.McpPackageSpec
 import com.wangzan101.mika.core.cap.sandbox.SandboxPort
 import com.wangzan101.mika.core.workspace.SandboxError
 import com.wangzan101.mika.core.workspace.SandboxPaths
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * stdio 包的安装与缓存:安装到工作区受控缓存,返回安装后可执行文件所在目录的 argv 前缀,
@@ -33,31 +35,45 @@ class McpPackageManager private constructor(
     internal constructor(port: SandboxPort, runtimeVersion: String) :
         this(port, { port.networkAllowed() }, runtimeVersion)
 
-    override suspend fun prepare(workspace: String, spec: McpPackageSpec, confirmed: Boolean): List<String> {
+    private val installLock = Mutex()
+
+    override suspend fun prepare(workspace: String, spec: McpPackageSpec, confirmed: Boolean): List<String> = installLock.withLock {
+        requireSupported(spec)
         val cache = cacheDir(spec)
         val marker = "$cache/.ok"
-        if (probe(workspace, listOf("test", "-f", marker))) return prefix(spec, cache)
+        if (probe(workspace, listOf("test", "-f", marker))) return@withLock prefix(spec, cache)
         if (!confirmed) throw consentError(spec)
-        requireSupported(spec)
         if (!networkAllowed()) {
             throw SandboxError("mcp_package_network", "The sandbox has no network access, so this package cannot be installed. Turn on network access and try again.", recoverable = true)
         }
-        val result = port.run(workspace, installArgv(spec, cache), null, INSTALL_TIMEOUT_MS) { }
-        if (result.exitCode != 0) {
-            runCatching { port.run(workspace, listOf("rm", "-rf", cache), null, CLEANUP_TIMEOUT_MS) {} }
+        // Never repair a partial Python install in place. Its console scripts may
+        // contain absolute interpreter paths, so create the environment at its final path.
+        if (spec.ecosystem == "pypi") {
+            checkedRun(workspace, spec, listOf("rm", "-rf", cache), CLEANUP_TIMEOUT_MS)
+            checkedRun(workspace, spec, listOf("python3", "-m", "venv", "--without-pip", cache), INSTALL_TIMEOUT_MS)
+        }
+        checkedRun(workspace, spec, installArgv(spec, cache), INSTALL_TIMEOUT_MS)
+        checkedRun(workspace, spec, listOf("mkdir", "-p", cache), CLEANUP_TIMEOUT_MS)
+        checkedRun(workspace, spec, listOf("touch", marker), CLEANUP_TIMEOUT_MS)
+        prefix(spec, cache)
+    }
+
+    private suspend fun checkedRun(workspace: String, spec: McpPackageSpec, argv: List<String>, timeout: Long) {
+        val result = port.run(workspace, argv, null, timeout) { }
+        if (result.exitCode != 0 || result.timedOut || result.killedBySystem) {
+            runCatching { port.run(workspace, listOf("rm", "-rf", cacheDir(spec)), null, CLEANUP_TIMEOUT_MS) {} }
             throw SandboxError(
                 "mcp_package_install_failed",
                 "Installing ${spec.name} ${spec.version} failed: " + result.output.trim().takeLast(400),
                 recoverable = true,
             )
         }
-        port.run(workspace, listOf("mkdir", "-p", cache), null, CLEANUP_TIMEOUT_MS) {}
-        port.run(workspace, listOf("touch", marker), null, CLEANUP_TIMEOUT_MS) {}
-        return prefix(spec, cache)
     }
 
-    private suspend fun probe(workspace: String, argv: List<String>): Boolean =
-        port.run(workspace, argv, null, PROBE_TIMEOUT_MS) {}.exitCode == 0
+    private suspend fun probe(workspace: String, argv: List<String>): Boolean {
+        val result = port.run(workspace, argv, null, PROBE_TIMEOUT_MS) {}
+        return result.exitCode == 0 && !result.timedOut && !result.killedBySystem
+    }
 
     private fun prefix(spec: McpPackageSpec, cache: String): List<String> = when (spec.ecosystem) {
         "npm" -> listOf("$cache/node_modules/.bin")
@@ -67,7 +83,7 @@ class McpPackageManager private constructor(
 
     private fun installArgv(spec: McpPackageSpec, cache: String): List<String> = when (spec.ecosystem) {
         "npm" -> listOf("npm", "install", "${spec.name}@${spec.version}", "--ignore-scripts", "--no-audit", "--no-fund", "--no-save", "--prefix", cache)
-        "pypi" -> listOf("python3", "-m", "pip", "install", "${spec.name}==${spec.version}", "--only-binary=:all:", "--prefix", cache)
+        "pypi" -> listOf("python3", "-m", "pip", "--python", "$cache/bin/python", "install", "${spec.name}==${spec.version}", "--only-binary=:all:")
         else -> emptyList()
     }
 
@@ -84,11 +100,14 @@ class McpPackageManager private constructor(
     )
 
     private fun cacheDir(spec: McpPackageSpec): String {
+        require(spec.version.matches(Regex("[0-9][A-Za-z0-9.+-]*"))) { "Invalid package version" }
         val safe = spec.name.map { if (it.isLetterOrDigit() || it == '.' || it == '-' || it == '_') it else '_' }.joinToString("")
         // Caches survive rootfs upgrades, but their installed ABI/interpreter may not.
         val runtime = runtimeVersion
         require(runtime.matches(Regex("[A-Za-z0-9][A-Za-z0-9.-]*"))) { "Invalid bundled runtime version" }
-        return "${SandboxPaths.MCP_CACHE}/$runtime/${spec.ecosystem}-$safe-${spec.version}"
+        // The previous prefix-only cache can contain scripts bound to system Python.
+        val layout = if (spec.ecosystem == "pypi") "pypi-venv-v1" else spec.ecosystem
+        return "${SandboxPaths.MCP_CACHE}/$runtime/$layout-$safe-${spec.version}"
     }
 
     private companion object {
