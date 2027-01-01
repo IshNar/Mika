@@ -43,7 +43,9 @@ setup or automated test control must not be mistaken for phone-only operation.
 |---|---|
 | Manually unlock, open mJarvis, launch a harmless app and create a local draft/reminder | Ordinary phone-only operation works without a PC, an unrelated account or extra permission grants. |
 | Cold reboot, then disconnect and reconnect trusted test Wi-Fi | No silent enabling of wireless debugging or accessibility. Record whether any Android settings or pairing must be manually restored and whether normal operation resumes. |
-| Let a dummy reminder become due while the phone is locked | A notification or deferred draft is acceptable; the app must not unlock the phone, control other apps or send data while locked. After manual unlock, verify normal operation. |
+| Local reminder after first unlock, then re-lock while idle | Schedule a harmless local reminder without an AI task, model credentials, or configured owner channels. Record scheduled and observed delivery times; no unlock, app control or external data transfer while locked. |
+| Local reminder due after cold boot, before first unlock | Leave the test phone locked until the due time. The inspected manifest uses ordinary BOOT_COMPLETED, not Direct Boot-aware schedule receivers; do not expect or claim pre-unlock delivery. After manual unlock, record whether the past occurrence appears once, is deferred, or is missed, then verify a future reminder is re-armed. |
+| Reminder timing and notification permission | Independently test exact-alarm access available/unavailable (inexact fallback can be delayed by Android idle/battery rules), app notifications permitted/blocked, and result channel enabled/disabled. Check the user-visible delivery state and warnings; a posted notification does not establish that the owner saw it. |
 | Persist a stale applied recovery flag while recovery is declined, then reboot/update | No automatic recovery, even if the process previously held the relevant system permission. |
 | Revoke accessibility or debugging while using the app | Stop the affected operation; do not silently restore access. |
 
@@ -51,7 +53,11 @@ Do not enable automatic recovery to make a failed test pass. The inherited Mika
 FAQ describes original Mika behavior (including stored unlock credentials and
 automatic recovery), not verified mJarvis setup. After actual testing, write a
 short Korean setup guide stating what works without a PC and what the owner
-must manually do after reboot or reconnect. Also verify cold start and upgrade
+must manually do after reboot or reconnect. Check the rebuilt merged manifest for
+Direct Boot behavior; do not copy personal reminder data into device-protected
+storage or enable automatic unlocking just to pass a test. Until delivery timing
+and first-unlock behavior are verified, retain Android Calendar/Clock for critical
+appointments and alarms. Also verify cold start and upgrade
 with the new bundled runtime ID before personal deployment.
 
 Run `InstallDeviceTest.localKoreanDocumentWorksWithNetworkOff` only on the isolated ARM64 setup and record actual monitored egress independently of its reported network flag. Record actual results and failures, not just expected results. Do not run destructive
