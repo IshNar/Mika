@@ -395,8 +395,16 @@ and checks the Python ABI; source collection itself remains a release gate.
 The pinned candidate is not a device release. Two independently installed
 and prepared file trees have been compared for file bytes, link targets and
 permissions after normalization (9713 entries each, zero differences);
-the archive/manifest/Kotlin comparison and real Android verification are
-separate gates. All 50 host sandbox Python tests pass. The candidate device
+both independently prepared trees then ran the finalizer, producing
+byte-identical 72,667,480-byte rootfs archives, packages.json and
+BundledRuntime.kt. Rootfs SHA-256:
+`dc56ca4f507484a197064406cba21b47d7f6bffbb6eb41c5253b43089dd7df45`.
+The independent archive closure checker verified all 103 concrete
+packages with apk-tools 3.0.15-r0 and no proposed package changes.
+Both final host package audits reported no drift. The candidate checkpoint
+is private and is not an APK. A clean one-command end-to-end rebuild
+with the final builder's --check, native/device validation and source
+collection remain. All 50 host sandbox Python tests pass. The candidate device
 test checks apk-tools 3 for Alpine 3.25, retains the file-audit check and
 requires the Python marker; successful Android package writes and automatic
 triggers still must be demonstrated before any personal phone installation.
