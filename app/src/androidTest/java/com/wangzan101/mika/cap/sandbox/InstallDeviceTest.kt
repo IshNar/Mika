@@ -53,8 +53,31 @@ class InstallDeviceTest {
     }
 
     @Test
+    fun localKoreanDocumentWorksWithNetworkOff() = runBlocking {
+        val script = """
+            from pathlib import Path
+            import lxml.etree, cffi, cryptography
+            from docx import Document
+            target = Path("mjarvis-offline-dummy.docx")
+            paragraph = "테스트 보고서: 로컬 문서 생성 성공"
+            try:
+                report = Document()
+                report.add_paragraph(paragraph)
+                report.save(target)
+                assert Document(target).paragraphs[0].text == paragraph
+                print("offline document round-trip ok")
+            finally:
+                target.unlink(missing_ok=True)
+        """.trimIndent()
+        val r = sb.run("install-test", listOf("python3", "-c", script), null, 60_000) {}
+        assertEquals(r.output, 0, r.exitCode)
+        assertEquals("offline document round-trip ok", r.output.trim())
+        assertEquals(false, r.network)
+    }
+
+    @Test
     fun networkOffAfterInstall() {
-        val r = sh("python3 -c 'import socket; socket.create_connection((\"1.1.1.1\", 443), timeout=5)'")
+        val r = sh("python3 -c 'import socket; socket.socket(socket.AF_INET, socket.SOCK_STREAM)'")
         assertNotEquals(r.output, 0, r.exitCode)
         assertTrue(r.output, r.output.contains("PermissionError") || r.output.contains("Permission denied"))
         assertEquals(false, r.network)

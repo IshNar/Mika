@@ -20,12 +20,40 @@ class SandboxStateTest {
     private fun state(abis: List<String> = listOf("arm64-v8a")) = SandboxState(dirs, File(tmp, "files/sandbox-settings.json")) { abis }
 
     @Test
-    fun networkDefaultsOn() {
+    fun networkDefaultsOffAndPreservesExplicitChoice() {
         val s = state()
-        assertTrue(s.networkAllowed)
+        assertFalse(s.networkAllowed)
         assertEquals(SandboxStatus.NotInstalled, s.status.value)
-        s.networkAllowed = false
+        s.networkAllowed = true
+        assertTrue("explicit opt-in persisted", state().networkAllowed)
+        state().networkAllowed = false
         assertFalse("persisted", state().networkAllowed)
+    }
+
+    @Test
+    fun malformedOrMissingNetworkConsentFailsClosed() {
+        val settings = File(tmp, "files/sandbox-settings.json")
+        settings.parentFile!!.mkdirs()
+        for (invalid in listOf(
+            "", "{}", "not JSON", """{"networkAllowed":null}""",
+            """{"networkAllowed":{}}""", """{"networkAllowed":[]}""",
+            """{"networkAllowed":"true"}""", """{"networkAllowed":1}""",
+        )) {
+            settings.writeText(invalid)
+            assertFalse("not an explicit boolean opt-in: $invalid", state().networkAllowed)
+        }
+    }
+
+    @Test
+    fun readyStatusUpdatesWhenOwnerChangesConsent() {
+        val s = state()
+        File(dirs.rootfs, "bin/sh").apply { parentFile?.mkdirs(); writeText("shell") }
+        s.markStep(InstallStep.Done, "test")
+        assertEquals(SandboxStatus.Ready(network = false), s.status.value)
+        s.networkAllowed = true
+        assertEquals(SandboxStatus.Ready(network = true), s.status.value)
+        s.networkAllowed = false
+        assertEquals(SandboxStatus.Ready(network = false), s.status.value)
     }
 
     @Test

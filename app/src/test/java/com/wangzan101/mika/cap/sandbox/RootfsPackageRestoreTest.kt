@@ -42,7 +42,7 @@ class RootfsPackageRestoreTest {
             if (online) 0 to "" else 1 to "network error"
         })
 
-        state.networkAllowed = false
+        assertFalse(state.networkAllowed)
         installer.install { _, _ -> }
         assertTrue(asked.isEmpty())
         assertTrue(pending.exists())
@@ -64,6 +64,7 @@ class RootfsPackageRestoreTest {
     @Test
     fun downloadFailureAfterIndexUpdateKeepsPackagesForRetry() = runBlocking {
         ready("ffmpeg\ngit\n")
+        state.networkAllowed = true
         val commands = mutableListOf<List<String>>()
         var online = false
         val installer = RootfsInstaller(dirs, state, bundle, runApk = { args ->
@@ -85,6 +86,7 @@ class RootfsPackageRestoreTest {
     @Test
     fun onlyNetworkFailuresStayForRetryOtherFailuresAreDropped() = runBlocking {
         ready("ffmpeg\nclashes\nbad-script\ngit\nvim\n")
+        state.networkAllowed = true
         val installer = RootfsInstaller(dirs, state, bundle, runApk = { args ->
             when {
                 args.first() == "update" -> 0 to ""
@@ -104,6 +106,7 @@ class RootfsPackageRestoreTest {
     @Test
     fun packageThatCannotBeInstalledDoesNotBlockOthersAndIsDropped() = runBlocking {
         ready("ffmpeg\ngone-in-new-alpine\ngit\n")
+        state.networkAllowed = true
         val installed = mutableListOf<String>()
         val installer = RootfsInstaller(dirs, state, bundle, runApk = { args ->
             when {

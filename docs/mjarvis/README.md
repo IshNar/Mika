@@ -136,3 +136,35 @@ The existing APK/rootfs still contains the original wheels and packages.
 The revised lock and builder require a full signed-source runtime rebuild,
 `build-runtime.py --check`, archive-to-APK comparison, and isolated ARM64
 acceptance before producing another personal-installable build.
+
+### Default-off Linux network and local report gate (2027-01-01 KST)
+
+New or missing sandbox network settings now default to off. Only the actual
+JSON boolean true is an opt-in; malformed values and strings such as "true"
+do not grant access. Previously persisted explicit boolean choices are kept.
+This controls Linux commands launched with the native network filter, not
+all Android app traffic. Android HTTPS configuration and the runtime's
+default registries are not an egress allowlist. On a device that cannot
+enforce Linux off-mode, the launcher must refuse commands rather than silently
+turn networking on. Enabling the setting can permit arbitrary Linux network
+connections, so the English and Korean settings now make that risk explicit.
+
+The three new policy regressions failed against the earlier SandboxState;
+all five SandboxStateTest cases passed afterward using the actual Kotlin
+source, AtomicFiles, SandboxTree and the pinned JVM dependencies (Android
+and UI seams substituted in the focused harness). The rootfs installer test
+expectations were adjusted for explicit consent and an offline upgrade test
+was added. A dedicated on-device Kotlin test now runs native imports and
+round-trips a dummy Korean DOCX in off-mode. Neither the full Android suite
+nor the ARM64 test has run, and no new APK was built. Verify actual monitored
+egress, including existing processes and the local app bridge, separately
+from the reported setting. Model chat may independently need a configured
+network provider. See the [acceptance checklist](acceptance-checklist.md).
+
+Important Alpine migration constraint: the inherited InstallDeviceTest
+explicitly documents apk-tools 3 database write failures under PRoot and
+asserts apk-tools 2 on 3.22. Verify this on the isolated test device before
+adopting a newer supported branch that ships apk-tools 3. Package workspaces
+and offline built-in report tools must remain usable after the migration;
+optional package restore is an independent test, deferred until explicit
+network opt-in.

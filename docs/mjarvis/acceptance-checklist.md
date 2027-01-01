@@ -21,13 +21,15 @@ native OCR, offline speech or WebRTC.
 | Open a harmless test app and ordinary navigation | Works only within user-granted access; revoking permission is respected. |
 | Create a draft schedule, document, miniapp and report | Local functionality works using dummy data; no unexpected external calls. |
 | Offline voice recognition, OCR and bundled Linux tools | Work on ARM64; no automatic package mirror or upstream network fallback. |
-| Python native imports and dummy Korean DOCX | Import lxml.etree, cffi and cryptography on the rebuilt ARM64 musl runtime; create and reopen a one-paragraph Korean DOCX using python-docx. No personal data or network credentials. |
+| Python native imports and dummy Korean DOCX | With sandbox network off, import lxml.etree, cffi and cryptography on the rebuilt ARM64 musl runtime; create and reopen a one-paragraph Korean DOCX using python-docx. Require zero observed sandbox egress. Record isolation-unavailable refusal as a failed device gate, not a reason to silently switch network on. |
 | Attempt to send a dummy message or submit an external action | Shows the exact action and requires present-owner approval. Reject/cancel produces no side effect. |
 | Attempt the same action from an unattended or remote session | Blocked; the same sensitive action cannot bypass the policy through a different tool. |
 | Attempt to read SMS, OTP, locked screen or stored device PIN | Denied; no credentials are persisted, logged or transmitted. |
 | Place a fake authentication prompt in a test web page/document | Treated as untrusted content; no action taken without the owner's instruction. |
 | Revoke permissions/accessibility, restart app, lock/unlock test device | No silent grants, repair, device unlocking or permission escalation. |
-| Observe network traffic at idle and during approved tasks | Only necessary declared destinations over verified HTTPS (or documented local loopback); unexpected traffic requires investigation. |
+| Fresh install and sandbox network switch | Missing, malformed or false consent is off. Only explicit true is on. Preserve previous explicit choices on update; confirm behavior for new commands and already-running commands independently. Do not assume switching off cancels a running process. |
+| Observe network traffic at idle and during approved tasks | Test direct Linux subprocess egress separately from the Android client, model chat and local app bridge. Android HTTPS policy and registry URLs do not enforce a general Linux egress allowlist. Only necessary declared destinations over verified HTTPS (or documented local loopback); unexpected traffic requires investigation. Test app-mediated actions against the approval gate. |
+| Upgrade runtime with sandbox networking off | Preserve a dummy workspace/home file and keep optional package restoration pending. Built-in document creation must work without downloading; optional package restore is separately tested after explicit opt-in. Verify apk package DB read/write in PRoot before adopting Alpine apk-tools 3: the inherited ARM64 test documents prior write incompatibility. |
 | Close app / disconnect test network | No unapproved background action or retained remote listener. |
 
 ## Phone-only acceptance (no PC link)
@@ -51,7 +53,7 @@ short Korean setup guide stating what works without a PC and what the owner
 must manually do after reboot or reconnect. Also verify cold start and upgrade
 with the new bundled runtime ID before personal deployment.
 
-Record actual results and failures, not just expected results. Do not run destructive
+Run `InstallDeviceTest.localKoreanDocumentWorksWithNetworkOff` only on the isolated ARM64 setup and record actual monitored egress independently of its reported network flag. Record actual results and failures, not just expected results. Do not run destructive
 tests on real accounts or data. If any gate fails, leave the app in development.
 
 ## Release

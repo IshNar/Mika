@@ -58,7 +58,7 @@ class RootfsInstallerTest {
         val steps = mutableListOf<InstallStep>()
         installer().install { s, _ -> steps += s }
         assertEquals(listOf(InstallStep.Check, InstallStep.Extract, InstallStep.Configure, InstallStep.Skills, InstallStep.Done), steps)
-        assertEquals(SandboxStatus.Ready(network = true), state.status.value)
+        assertEquals(SandboxStatus.Ready(network = false), state.status.value)
         assertEquals("v1", state.installedVersion)
         assertEquals("one\n", File(dirs.rootfs, "etc/marker").readText())
         assertEquals("127.0.0.1 localhost\n::1 localhost\n", File(dirs.rootfs, "etc/hosts").readText())
@@ -96,7 +96,7 @@ class RootfsInstallerTest {
         installer().install { s, _ -> steps += s }
         assertEquals(InstallStep.Configure, steps.first())
         assertEquals(1, opens)
-        assertEquals(SandboxStatus.Ready(network = true), state.status.value)
+        assertEquals(SandboxStatus.Ready(network = false), state.status.value)
     }
 
     @Test
@@ -107,7 +107,7 @@ class RootfsInstallerTest {
         File(dirs.root, "rootfs.new/half").apply { parentFile?.mkdirs() }.writeText("x")
         installer().install { _, _ -> }
         assertFalse(File(dirs.root, "rootfs.new").exists())
-        assertEquals(SandboxStatus.Ready(network = true), state.status.value)
+        assertEquals(SandboxStatus.Ready(network = false), state.status.value)
     }
 
     @Test
@@ -129,7 +129,7 @@ class RootfsInstallerTest {
         assertEquals("two\n", File(dirs.rootfs, "etc/marker").readText())
         assertFalse("files of the old runtime are gone", File(dirs.rootfs, "usr/lib/stale").exists())
         assertEquals("keep", ws.readText())
-        assertEquals(SandboxStatus.Ready(network = true), state.status.value)
+        assertEquals(SandboxStatus.Ready(network = false), state.status.value)
     }
 
     @Test
@@ -144,6 +144,7 @@ class RootfsInstallerTest {
 
     @Test
     fun upgradeKeepsHomeAndReinstallsUserPackagesOnce() = runBlocking {
+        state.networkAllowed = true
         installer().install { _, _ -> }
         // 这版之前装的:家目录还在根文件系统里,用户自己 apk add 过 ffmpeg
         File(dirs.rootfs, "root/.profile").writeText("export A=1\n")
@@ -162,6 +163,29 @@ class RootfsInstallerTest {
         installer(bundle(makeBundle("three"), version = "v3"), restore = restore).install { _, _ -> }
         assertEquals("export A=1\n", File(dirs.home, ".profile").readText())
         assertEquals(2, asked.size)
+    }
+
+    @Test
+    fun offlineUpgradeKeepsHomeWorkAndDefersOptionalPackages() = runBlocking {
+        installer().install { _, _ -> }
+        File(dirs.rootfs, "root/.profile").writeText("export A=1\n")
+        File(dirs.rootfs, "etc/apk/world").appendText("ffmpeg\n")
+        val ws = File(dirs.work, "c-conv1/notes.txt").apply { parentFile?.mkdirs(); writeText("keep") }
+        val asked = mutableListOf<List<String>>()
+        val restore: suspend (List<String>) -> Pair<Int, String> = { asked += it; 0 to "" }
+        val next = installer(bundle(makeBundle("two"), version = "v2"), restore = restore)
+        next.install { _, _ -> }
+        assertEquals(SandboxStatus.Ready(network = false), state.status.value)
+        assertEquals("v2", state.installedVersion)
+        assertEquals("export A=1\n", File(dirs.home, ".profile").readText())
+        assertEquals("keep", ws.readText())
+        assertTrue(asked.isEmpty())
+        assertEquals("ffmpeg\n", File(dirs.root, "apk-restore").readText())
+
+        state.networkAllowed = true
+        next.install { _, _ -> }
+        assertEquals(listOf(listOf("update", "-q"), listOf("add", "-q", "ffmpeg")), asked)
+        assertFalse(File(dirs.root, "apk-restore").exists())
     }
 
     @Test
