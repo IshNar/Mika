@@ -366,3 +366,37 @@ venv, reported its own site-packages and kept the system marker. Its pip
 Do not classify this as an Android result; actual PRoot child execution and
 stdio connectivity are explicit device gates. No real user packages or
 credentials were used.
+
+### Pinned Alpine 3.25 candidate builder
+
+`tools/sandbox/build-runtime-325.py` now prepares a separate candidate output
+directory from a local archived input set. It uses the exact 94 signed APK
+payloads (including seven base replacements), pinned signed indices,
+minirootfs, separately verified host apk-tools and QEMU, 23 CP314-compatible
+wheel inputs and the reviewed 103-package manifest. It has no download path.
+Actual apk-tools 3 assembles the DB in an unprivileged, network-isolated
+Linux namespace; the lifecycle scripts are content-pinned and applicable
+setup is reproduced by reviewed individual guest commands. The bundled
+pip marker remains, the QEMU tool/wheels/test data are removed, local
+apk transaction logs and generated timestamps are normalized, and package
+file audit must report no drift. The script does not write the committed
+APK assets. The old assets, locks and default builder are still in place.
+
+Use the archived input directory with the same file names/structure as
+the candidate lock and private checkpoint:
+```sh
+python3 tools/sandbox/build-runtime-325.py --inputs INPUTS --out-dir CANDIDATE
+python3 tools/sandbox/build-runtime-325.py --inputs INPUTS --out-dir CANDIDATE --check
+python3 tools/sandbox/runtime-sources.py SOURCEPACK --manifest CANDIDATE/packages.json \
+  --pip-lock tools/sandbox/runtime/pip-325.lock
+```
+The source pack command requires both explicit candidate paths together
+and checks the Python ABI; source collection itself remains a release gate.
+The pinned candidate is not a device release. Two independently installed
+and prepared file trees have been compared for file bytes, link targets and
+permissions after normalization (9713 entries each, zero differences);
+the archive/manifest/Kotlin comparison and real Android verification are
+separate gates. All 50 host sandbox Python tests pass. The candidate device
+test checks apk-tools 3 for Alpine 3.25, retains the file-audit check and
+requires the Python marker; successful Android package writes and automatic
+triggers still must be demonstrated before any personal phone installation.

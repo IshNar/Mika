@@ -1,0 +1,1932 @@
+{
+  "spec": "mjarvis.runtime-325/v1",
+  "alpine": "3.25.1",
+  "files": {
+    "cache-aarch64-325/alpine-minirootfs-3.25.1-aarch64.tar.gz": {
+      "sha256": "ec3045bc27d4fdb0a6f4405f7f8a71058477832225c03f853f062e949d442964",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.25/releases/aarch64/alpine-minirootfs-3.25.1-aarch64.tar.gz"
+    },
+    "cache-aarch64-325/APKINDEX-main.tar.gz": {
+      "sha256": "614d55709e236ae34517dc51a9be117a01f4b16f9d0bdc728017a1a652bf3683",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.25/main/aarch64/APKINDEX.tar.gz"
+    },
+    "cache-aarch64-325/APKINDEX-community.tar.gz": {
+      "sha256": "8baa7adcd86bee3e440b5219017dcff28faa57c51515c6471ee10739ccc1f4ec",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.25/community/aarch64/APKINDEX.tar.gz"
+    },
+    "x86-325-index.tar.gz": {
+      "sha256": "edd76db0b8b72a7cc6c049004f95eb1ea67c09bb584c73714a2d102de77bb6e4",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.25/main/x86_64/APKINDEX.tar.gz"
+    },
+    "x86-325-community-index.tar.gz": {
+      "sha256": "cc579a289926f0a8a85ff39a24cf9c89af36eb48a265eb12f7b13af0320e777b",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.25/community/x86_64/APKINDEX.tar.gz"
+    },
+    "alpine-minirootfs-3.25.1-x86_64.tar.gz": {
+      "sha256": "b1382140c8e6c1b83d2aa7a1e2f1ea96d049110e9e75f79ea64af63ec0fa5a53",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.25/releases/x86_64/alpine-minirootfs-3.25.1-x86_64.tar.gz"
+    },
+    "cache-x86/apk-tools-static-3.0.15-r0.apk": {
+      "sha256": "c8e69649c92eb79df9c09dc3be25b7ff7b6c6996cd42880319a2d61f56425a67",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.25/main/x86_64/apk-tools-static-3.0.15-r0.apk"
+    },
+    "cache-x86/qemu-aarch64-11.1.4-r0.apk": {
+      "sha256": "8a08a329309c281e6ee5a940122d3fa98f695328eeab5bc1c570a18706c526a9",
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.25/community/x86_64/qemu-aarch64-11.1.4-r0.apk"
+    }
+  },
+  "packages": [
+    {
+      "name": "ada-libs",
+      "version": "4.1.1-r0",
+      "repo": "main",
+      "checksum": "Q17qeH4v2ai+3OT7w/Akh9MDobhuk=",
+      "sha256": "96b2130ffb78e1d670b16a7cc4c564edc49f38c226c26a9821e4a3061825d859",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "apk-tools",
+      "version": "3.0.15-r0",
+      "repo": "main",
+      "checksum": "Q1YZBY9AU3Bd9dL3stL4U6vGuEtXQ=",
+      "sha256": "ab030c83627e2b056b48a001dab9ed483f4906a7d88b3eac475ffc3d8933d165",
+      "base_replacement": true,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "brotli-libs",
+      "version": "1.2.1-r0",
+      "repo": "main",
+      "checksum": "Q18qaoJBfksjHPewwE3DSDToXEimM=",
+      "sha256": "9f485a46db3e67d0a624f0c5962af08766726cab2c88df7faa0efdfd2f619ac3",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "busybox",
+      "version": "1.38.0-r13",
+      "repo": "main",
+      "checksum": "Q1XcFTQwHXPB8ekym6IqIcFwABqsQ=",
+      "sha256": "ddae26ba793cbfcea0a9617e116537aa0d79c297b87cf3a9bdf4c56a89e2ff8e",
+      "base_replacement": true,
+      "scripts": {
+        ".post-install": "13c120a1c714ecafa7fe1fc748406a89dfffc549118ebce324b53d4bbb4ba75f",
+        ".post-upgrade": "3cf0a22d2d6c6ed34be6b77ed3973b7c0b7434525744026c0159f5a76f827f49",
+        ".trigger": "c7840b111dd82669de2074ea3c7e345c063928db2bbff650a81289777b3ff98f"
+      },
+      "triggers": [
+        "/bin /usr/bin /sbin /usr/sbin /lib/modules/* /usr/lib/modules/*"
+      ]
+    },
+    {
+      "name": "busybox-binsh",
+      "version": "1.38.0-r13",
+      "repo": "main",
+      "checksum": "Q1CCSehqmcc1dLMbRAUtJixzY1SV0=",
+      "sha256": "834184c1dce3e3d47b2b3e3ef7fd81159be0da50f5c97ce4e0991bfe000d4e3a",
+      "base_replacement": true,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "c-ares",
+      "version": "1.34.9-r0",
+      "repo": "main",
+      "checksum": "Q1YW87AziVwHc/2+cf/r+gcTAH+/I=",
+      "sha256": "078f3ce0ca803a75446be9bdd00330dc53bb9aba9153d70dfc58858600920103",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "ca-certificates",
+      "version": "20261020-r0",
+      "repo": "main",
+      "checksum": "Q1ur8DN7z5G8Vq5thONYF6oFZbnT8=",
+      "sha256": "b2c0a9b9452ffea57e593735086098253379753e459dbc7980a17772d98c1b4b",
+      "base_replacement": false,
+      "scripts": {
+        ".post-deinstall": "9523860edc396093bd41270c6e33a569a30657e2ffd729829514ee6b6d54d652",
+        ".trigger": "1bf77c8eae3220b1bd7dd86561d0899315f51d72257c1aeb4066072ed4304fe5"
+      },
+      "triggers": [
+        "/usr/share/ca-certificates /usr/local/share/ca-certificates /etc/ssl/certs /etc/ca-certificates/update.d"
+      ]
+    },
+    {
+      "name": "cairo",
+      "version": "1.18.4-r1",
+      "repo": "main",
+      "checksum": "Q1W4pYvc0h/cNWk7i2SDzhMABuVtI=",
+      "sha256": "6989b7bc6bf6039fc37af5315cb88c3d7dc7378e8270653650aefa8de9f36570",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "curl",
+      "version": "8.24.0-r0",
+      "repo": "main",
+      "checksum": "Q1Pzjs6MqOYmhPbs/iDZDTQrvr9T0=",
+      "sha256": "09173d12403fb2ab45d4e1ac3f43baef899033d4167c24d83145717651bc9e2a",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "font-wqy-zenhei",
+      "version": "0.9.46-r0",
+      "repo": "community",
+      "checksum": "Q1PD1iSHxv53/+Hi0ESu1Xdegzy/U=",
+      "sha256": "19ddfac0ac13956dff8cd53a69f878ffafad6ac685518845fa93baa5986cbc96",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "fontconfig",
+      "version": "2.18.4-r0",
+      "repo": "main",
+      "checksum": "Q1Uj4HGMzwR2IJ01AqkiVXQkDheQ0=",
+      "sha256": "750b7fb8beef0638a493ee9012dcfabea1e972a8de8cf3d655e702989360426f",
+      "base_replacement": false,
+      "scripts": {
+        ".trigger": "672cb2670f1085f515f5710e01c5a747830f14acc5fa20ded1fb7d46b282719d"
+      },
+      "triggers": [
+        "/usr/share/fonts/*"
+      ]
+    },
+    {
+      "name": "freetype",
+      "version": "2.14.3-r0",
+      "repo": "main",
+      "checksum": "Q1wrShSCGqfNfbX+gHrol6T0t/cgY=",
+      "sha256": "8a892d16b9d8bc9baff0638fb5164c016049cc53b5db512cd313106eb6464fe1",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "git",
+      "version": "2.56.1-r0",
+      "repo": "main",
+      "checksum": "Q1laTPQ5DOiYX6Xecoawz6h1ehLH8=",
+      "sha256": "2dc7ee6770f8cb3a3661c7270598550569090257f0837ee6641453e78c116d3c",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "git-init-template",
+      "version": "2.56.1-r0",
+      "repo": "main",
+      "checksum": "Q17VIM6ndC/CQje5GrUa4JCMhfUWs=",
+      "sha256": "b2b5d28ccca6eb930209a4929aa62372747d162c745c1bee76d08f31db68081f",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "hdrhistogram-c",
+      "version": "0.12.1-r0",
+      "repo": "main",
+      "checksum": "Q1ouviD8B7JDgIiHPRKx5bFIfGwnM=",
+      "sha256": "4eeb23fd45ed034c8814d363f0f4d9b1c6636b77bcbd519f900dd8b5d47511dd",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "icu-data-en",
+      "version": "78.3-r0",
+      "repo": "main",
+      "checksum": "Q1X3M+oD4oukyhykFMAkd5aHy0abk=",
+      "sha256": "9aa4972c4537275e6faa206d2aa80828eff1ab4e52fb500adbacac94261dfd43",
+      "base_replacement": false,
+      "scripts": {
+        ".post-install": "8d2662e4847e55fd296e8c2e68206a9da40af7031abd68906158764e0193b28f"
+      },
+      "triggers": []
+    },
+    {
+      "name": "icu-libs",
+      "version": "78.3-r0",
+      "repo": "main",
+      "checksum": "Q1kyPxycpaxSpOY63p2mSvqG+r2WQ=",
+      "sha256": "7644a11ef5a3b7c475cdef3c691ee0ad2fb095a102d3ec73656693f0edae2ec6",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "jq",
+      "version": "1.8.2-r0",
+      "repo": "main",
+      "checksum": "Q15AGqkbtpiLuW65GvRyFuJG5n9tc=",
+      "sha256": "f731e51ba273a165c2427f114cb70b0b4da05be2e0ccd52af9bbdd7627d453b7",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "lcms2",
+      "version": "2.19.1-r0",
+      "repo": "main",
+      "checksum": "Q1SMzXFPOn5vI+34XBqWGeCibxVDU=",
+      "sha256": "c012e62b1ac80ff90a4443440f07526c40bbc2d56530cc639e71153ab4d15edb",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "libapk",
+      "version": "3.0.15-r0",
+      "repo": "main",
+      "checksum": "Q1n/pI2wZjtFNJA0UYy8IDzmH345U=",
+      "sha256": "d962ed9361bbdac5a72024870c3ec3214e46f96b69543d82566aae2398499c62",
+      "base_replacement": true,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "libbsd",
+      "version": "0.12.2-r0",
+      "repo": "main",
+      "checksum": "Q1L9seks5vgeGtth0zPbNLGFUhvzQ=",
+      "sha256": "d1f7b7eaad2154739096fc0d2978090aacc6cf1ef393c4672a9e9e824d4a7e35",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "libbz2",
+      "version": "1.0.8-r6",
+      "repo": "main",
+      "checksum": "Q14p2p7lLtDiIE0Teq2+XGbjgjpFA=",
+      "sha256": "2a1e8266e98a2007c8b58a70c09226029d86bfcfea9ab075435626a38160d7cb",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "libcurl",
+      "version": "8.24.0-r0",
+      "repo": "main",
+      "checksum": "Q12SO271p8zSz0BtXCcQ7zweKNofk=",
+      "sha256": "734c16c44e72b6ef69508211f62d60aa5888ddf8fbc492d71d4790a7ccfb4ccc",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "libexpat",
+      "version": "2.11.0-r0",
+      "repo": "main",
+      "checksum": "Q15J3k0+w+jsuAUyyyGwsle2xjB8s=",
+      "sha256": "1de19ead6e129c911efdee98b13ef20c1fd18cc6d331401a706fb4c09d6c4de8",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "libffi",
+      "version": "3.8.3-r0",
+      "repo": "main",
+      "checksum": "Q1tN0bWmmXsmRdqfiigGQF//2O+3U=",
+      "sha256": "85c50043a8715625e008c2f1ee84d60797b8dcadc3be467dfe21c36be27567d5",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "libfontenc",
+      "version": "1.1.10-r0",
+      "repo": "main",
+      "checksum": "Q1voAe0QTaat+ymxDBZApJRxftSsE=",
+      "sha256": "f1ec8ed15035600238315cdbac4f72e391e9f0ffc5130d59c340c79c41c35e8a",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "libgcc",
+      "version": "15.2.0-r9",
+      "repo": "main",
+      "checksum": "Q1NoOJLwMJ47t/Uz+sntRVrfWh5is=",
+      "sha256": "d6f0e4e381dc6b91d80d5d9b4754737d31b91397e708a02709eb4bec4fc0c30d",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "libidn2",
+      "version": "2.3.8-r0",
+      "repo": "main",
+      "checksum": "Q1hcDnl6HGzHVg2JbeNUiRzieGGLM=",
+      "sha256": "8d2e2970cbfa3476dfbcd2c22f5989d558bb6964606a01fd601e13014fe39a4f",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "libimagequant",
+      "version": "4.4.1-r0",
+      "repo": "community",
+      "checksum": "Q1TRLva4cJVgQpX4RWirhTwaavBy8=",
+      "sha256": "69420672112de7a31851255e5881d390342c2f3f2b388c89f740acf5fda0bf2e",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "libintl",
+      "version": "1.0-r0",
+      "repo": "main",
+      "checksum": "Q1t9l6rhCBxBY2xCXYvrruF0oW5Vc=",
+      "sha256": "2494e90c936d5902c33e938841f7211c6fcf2f1557e81e5aab633ae4cea7ebb9",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "libjpeg-turbo",
+      "version": "3.1.3-r0",
+      "repo": "main",
+      "checksum": "Q1py9Zlu7tPizqkuPGnV1gxjTeBWA=",
+      "sha256": "cd38d33a3106f2c03ecf2948a21b91a37c99032647e3aee45ce2c7ff86ac5366",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "libmd",
+      "version": "1.3.0-r0",
+      "repo": "main",
+      "checksum": "Q1S16gGADggo+13DELGoHTM5b7FdI=",
+      "sha256": "1dd50d0c03dd54c413ee3f21e70355859f5b6651bab0d0b7868fdeaf6d6a62f1",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "libncursesw",
+      "version": "6.6_p20261114-r0",
+      "repo": "main",
+      "checksum": "Q14fF0249DmfIFKeHKIzzcSwUfIgQ=",
+      "sha256": "33a6a5597ced274e2db7de049b19a186444e166b405037646bf69e2280caa170",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "libpanelw",
+      "version": "6.6_p20261114-r0",
+      "repo": "main",
+      "checksum": "Q1Ed4tpJqyeY9LnZJ3YVobH+jVdeI=",
+      "sha256": "af699ab9dcdd39a75cc73401c49d24ee9e8a7428272a314dc7c3fb721a02f645",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "libpng",
+      "version": "1.6.59-r0",
+      "repo": "main",
+      "checksum": "Q1sRZ1sPe3ARq5UxekvdNPj+mWJcY=",
+      "sha256": "74a7ac68ee23375aaa56421538d43bd9b47eb2470b16786d63550b1123943e9d",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "libpsl",
+      "version": "0.21.5-r3",
+      "repo": "main",
+      "checksum": "Q1UBqIdMGSg6JpxKJhM8mOxwxL4vA=",
+      "sha256": "1fe08cbf8c39359b30b08bbf79b26a8e3c8c09314401241c7ddede39d83967b8",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "libsharpyuv",
+      "version": "1.6.0-r0",
+      "repo": "main",
+      "checksum": "Q1gJdtXF4I6IWt/uApPlhoPhW4xQI=",
+      "sha256": "ef0c124434a6aba6f7c9c5c2c232c2a97d511b9044013ed1ac690cae2532acff",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "libstdc++",
+      "version": "15.2.0-r9",
+      "repo": "main",
+      "checksum": "Q1ygfrn0wRDiDT1Drf3NgbkjaBEfA=",
+      "sha256": "c43039a3fcb19da9d81497b1a6143e77815ad84ec473ca3b63e11de5d8704775",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "libunistring",
+      "version": "1.4.2-r0",
+      "repo": "main",
+      "checksum": "Q1KrR4eM04gRWbWPqKBA8eFogEZL0=",
+      "sha256": "801fc51e2b6dcdbff14b2a0617598cea071473517710e2fafa6b021cb269503b",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "libwebp",
+      "version": "1.6.0-r0",
+      "repo": "main",
+      "checksum": "Q1r0rGBNiTSnSjqOrPS2thlzjscHM=",
+      "sha256": "7346d13f0e0a0fb7a8bb701d80ff1eff6749c61bc3e43839d70cfd0bcfebdec4",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "libwebpdemux",
+      "version": "1.6.0-r0",
+      "repo": "main",
+      "checksum": "Q1pMN4u0eNQHc+7s63bfAbKXQUWLQ=",
+      "sha256": "1b66290b8463f10484ae197a7a9033714945c56d24a05e2d3624bb70540d2380",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "libwebpmux",
+      "version": "1.6.0-r0",
+      "repo": "main",
+      "checksum": "Q1G0sJEizns54l6yg0waH9wJmxFPI=",
+      "sha256": "210d9473a2754f62dbcd6a5a3da1d6c11e260e8c5ce02f4d1f480ee96691e061",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "libx11",
+      "version": "1.8.14-r0",
+      "repo": "main",
+      "checksum": "Q1Lhh4MmJu72dNhuKUbXmehpLzrR0=",
+      "sha256": "fefd1958f98d6d1e0a9568f677b79f47ef23e06f36c1c43aed951b611f8e6614",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "libxau",
+      "version": "1.0.12-r0",
+      "repo": "main",
+      "checksum": "Q17xm500RL6klBfzQ1XL/bbISKLzI=",
+      "sha256": "b28df2ffdc4ab2cb52532400e5038d85e412fc0ff0b143bdd86b1b1c8486705d",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "libxcb",
+      "version": "1.17.0-r2",
+      "repo": "main",
+      "checksum": "Q1zgZ7JMtIUZM39bcoLSeuT5037xE=",
+      "sha256": "7aa0f539890f3545581c7742042f799d98ef1dbf12da7f090f498ef4810fb80f",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "libxdmcp",
+      "version": "1.1.5-r1",
+      "repo": "main",
+      "checksum": "Q1Evf4G1xCLq5vmaGMWzcZwAGTNIE=",
+      "sha256": "a86685da5f93bb4884191184746007a29fce1fc1b9c10c85536de9cb9ee6cc9a",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "libxext",
+      "version": "1.3.7-r0",
+      "repo": "main",
+      "checksum": "Q1r2KTlbBzMelWQDPoEuJnrDzQKxk=",
+      "sha256": "abb8f1a862963e1c6ccde8e8fbc9618f04f76555fac665c4193e81bf25362fd8",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "libxrender",
+      "version": "0.9.13-r0",
+      "repo": "main",
+      "checksum": "Q1Yw0q5Zr70TKdELqyaVK2xRj/FFE=",
+      "sha256": "1607a272ee61431e6a7c0f10200c40693f00ebb1e39184bf412f1202be21b38c",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "llhttp",
+      "version": "9.4.4-r0",
+      "repo": "main",
+      "checksum": "Q1Ok0XIDLbPEqBd3KIMoH5C+B93y0=",
+      "sha256": "55b820ff2af275cd53f8046bac0e0bf6fbbf338420439b3fc40e4333d9862741",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "mkfontscale",
+      "version": "1.2.4-r0",
+      "repo": "main",
+      "checksum": "Q1XK4LQ7oC0w8wWwjmXqJJPozoYsQ=",
+      "sha256": "0b89e5e061c351863fb32df4cdb1eb5eecb7a031c415c2894a3ee4cf512c1fb0",
+      "base_replacement": false,
+      "scripts": {
+        ".trigger": "7d6b49d96c7e0a5dee3882cd19f96c39194bdda1bbdee11e2efeb71deb443cd0"
+      },
+      "triggers": [
+        "/usr/share/fonts/*"
+      ]
+    },
+    {
+      "name": "mpdecimal",
+      "version": "4.0.1-r0",
+      "repo": "main",
+      "checksum": "Q1RM3xMeJi9HDFZ2W56S/5mXD9MMQ=",
+      "sha256": "b647b720e46e6ef20954dff6c1c5e41958d15ac896c5f0588e400efe637a8039",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "musl",
+      "version": "1.2.6-r9",
+      "repo": "main",
+      "checksum": "Q1cO/PL7a72AWAxTyIdb0vXbcVghE=",
+      "sha256": "0e82253a4e3937157883614bd2f1afc4a7100a0e52c057bddb18c5e5b4af0dd5",
+      "base_replacement": true,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "musl-utils",
+      "version": "1.2.6-r9",
+      "repo": "main",
+      "checksum": "Q1Dq84cIPDWwEhIYXCHY3fmH+mcBI=",
+      "sha256": "d5afddc4ec2b6965dbfae2da2774c23a8cac4f4e84b57b2dfea3abf3dafad63e",
+      "base_replacement": true,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "ncurses-terminfo-base",
+      "version": "6.6_p20261114-r0",
+      "repo": "main",
+      "checksum": "Q1rH5OmSd19OVlp7XiRiydjLl0iG4=",
+      "sha256": "cd4968a52a48151b77f4b836dfe66e0126f84d8291c7253e2de8df69095cf478",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "nghttp2-libs",
+      "version": "1.71.0-r0",
+      "repo": "main",
+      "checksum": "Q1If+vMVI1pVsr2VShxY3KQkipbRk=",
+      "sha256": "62b8eaab0521a92640c77afaeef1316a3e1a78b76ae5dc47678df625183cd228",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "nodejs",
+      "version": "26.15.1-r0",
+      "repo": "main",
+      "checksum": "Q1bi74zJp8FU9kE6NIvpr9lpC0OPA=",
+      "sha256": "a5e9a6ec4e676019d1e2667d94cc3faf2662ac4ecedd662df7c94eb54520f48f",
+      "base_replacement": false,
+      "scripts": {
+        ".post-upgrade": "c8583fb8e4a56334d1ecf10341ea5710b67b32954aa504a2691d507d1227454b"
+      },
+      "triggers": []
+    },
+    {
+      "name": "npm",
+      "version": "12.2.3-r0",
+      "repo": "community",
+      "checksum": "Q1YCRlnFzJ8DWL800XdqB8SGwUdOw=",
+      "sha256": "b4c6c4e0738b0dc8d9f62d1624e5aa0e0f6a47b6fdcb5b5dfb7fcdac7cd07c72",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "nspr",
+      "version": "4.38.2-r0",
+      "repo": "main",
+      "checksum": "Q1WqZhLj2gHYiMitiUGn5mFWyEJK8=",
+      "sha256": "672faeb3c6f32f955f2b55a94a5eb4b753955d80e8a4e6b52a3040604167b7c4",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "nss",
+      "version": "3.134-r0",
+      "repo": "main",
+      "checksum": "Q1Q99Ma8OZqJiFChS/nIgckKk+Cd0=",
+      "sha256": "b414a277fbe53dc60aa6608f592ed4338795653803e643e738fe46a948bd26a6",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "oniguruma",
+      "version": "6.9.10-r0",
+      "repo": "main",
+      "checksum": "Q1gAuJ0ZGGHLzlJYtgDejsrWIR6Sw=",
+      "sha256": "31e9d77f4740d32916b8c1797cd6b85792b8f2ce97349be50dd8b8f96eb093fb",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "openjpeg",
+      "version": "2.5.4-r2",
+      "repo": "main",
+      "checksum": "Q1dKBDtKv9msL5UFC6dbivL1gxAn4=",
+      "sha256": "86416d5ddab1072082758c1924308801e23e1021f35c1e58811b747f57df9852",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "pcre2",
+      "version": "10.49-r0",
+      "repo": "main",
+      "checksum": "Q129qUBDbBx0hWFK0n6rvlIqAZ0rM=",
+      "sha256": "7d05ae7554ef131759c854469af8229ee9ba23ce0cd6f382f1b91a1ec1781430",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "pixman",
+      "version": "0.46.4-r0",
+      "repo": "main",
+      "checksum": "Q1ELQE7LQ7kxDusuBRWZz7dgJpVAY=",
+      "sha256": "64c6f3069d5603290e5fc6145d4f3a0845e4a74b8d90ae9de973ee36192684a2",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "poppler",
+      "version": "25.12.0-r1",
+      "repo": "main",
+      "checksum": "Q1ckC8m8qQ+15AWT8tsF0e0NnqnaM=",
+      "sha256": "5d6b5dd5453ceae739a39338618c29db81fc31f897a528d70d988f9a6fe363e2",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "poppler-utils",
+      "version": "25.12.0-r1",
+      "repo": "main",
+      "checksum": "Q13sU1+7b0vSEQqz1FjZBjZJ2jduA=",
+      "sha256": "1a29adb362adb5df1094bb2cf818c7369ee442834367211e8e2653f49cc64016",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "py3-packaging",
+      "version": "26.3-r0",
+      "repo": "main",
+      "checksum": "Q16/GK8o4o3pWMY7zzMzwUm1lHhHI=",
+      "sha256": "4780edcfcca20fae2f0edb73ed3dca02f4f065895e99fc15a477c180bb1b2962",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "py3-packaging-pyc",
+      "version": "26.3-r0",
+      "repo": "main",
+      "checksum": "Q1wUyb4mdYz3W8UwzaMo3rnWGxzFc=",
+      "sha256": "849fc1a92aec8e32d6be1d2c6e3687a6f6e2eea016e1f287472fe237b061b652",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "py3-parsing",
+      "version": "3.3.3-r0",
+      "repo": "main",
+      "checksum": "Q1MHngAonbcjes4vqxkJwMM360t6A=",
+      "sha256": "8d504d2a1dd83800cef342fd32e7edff9eaf627dd2499ba09df379ac5d37b27a",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "py3-parsing-pyc",
+      "version": "3.3.3-r0",
+      "repo": "main",
+      "checksum": "Q1v+IoDMMsCg6AExmavJi4lphW5hA=",
+      "sha256": "1080eca3fc465f536ab26d5caeefd1bb7a47898e0cb861a54ce14862dde44d62",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "py3-pillow",
+      "version": "13.0.0-r0",
+      "repo": "community",
+      "checksum": "Q1rZsz04iadbX0S/PZ8OxImNuuN5E=",
+      "sha256": "1017f2a7533949a133abce98949c0ac5e5c02f6a3d20deb3853f8092c81a40ab",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "py3-pillow-pyc",
+      "version": "13.0.0-r0",
+      "repo": "community",
+      "checksum": "Q1eHcF083/vv+7LSQd8SQDPcBtz+4=",
+      "sha256": "16565878996358a6078a1989fac251a21a9bf3bd3a2b26ba8a60239cbea4fece",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "py3-pip",
+      "version": "26.2.1-r1",
+      "repo": "main",
+      "checksum": "Q1nXs5QxL0DGU6F+7Lt/RIS+2EGPw=",
+      "sha256": "51a248044fd966303d73fe551276891f8faaa2b1fcfcd88566552e13465c2993",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "py3-pip-pyc",
+      "version": "26.2.1-r1",
+      "repo": "main",
+      "checksum": "Q1GbffRfzxr4aqwsqwR7Kfz1JOzNQ=",
+      "sha256": "798d97859f97304617722c3a4f5f9d897f19673886f19c0043a73680d65087aa",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "py3-pypdf",
+      "version": "7.2.0-r0",
+      "repo": "community",
+      "checksum": "Q1a1oN+GFUvjQaXx/fgh+l0QQPYlE=",
+      "sha256": "560fd8a309907147fdd6ed46d73cb03cee4c6d47cfa42158a642e9427ea9de7f",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "py3-pypdf-pyc",
+      "version": "7.2.0-r0",
+      "repo": "community",
+      "checksum": "Q1AgQeknWzgEqI7DuPaTvqHhkDBd8=",
+      "sha256": "3f371d2ee78ce4e991771cfcc32c1771066287138e6d8b25f084ef394b24d24e",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "py3-setuptools",
+      "version": "84.0.0-r0",
+      "repo": "main",
+      "checksum": "Q1Bkq2hZ/zIm7T7wRYEZ7i+ST7jRo=",
+      "sha256": "236bfec63d300ca1685f85a0952f7d57bb18bb4f82d993d81033511c5ecd90ca",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "py3-setuptools-pyc",
+      "version": "84.0.0-r0",
+      "repo": "main",
+      "checksum": "Q17yUAqpukwvy/Jvrx4+PJRoBZN3Y=",
+      "sha256": "5db53f9fce460193570bb657dad60509a6c82373764e1aa9f2186296f9843025",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "py3-wheel",
+      "version": "0.48.0-r0",
+      "repo": "main",
+      "checksum": "Q1TwvUSe3a8Hg32O4nCCl3q3jXL5o=",
+      "sha256": "606c2ca8dcc1f181836f6cc2e4009959124ec1b412fd492c895e0b014e9ad3d0",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "py3-wheel-pyc",
+      "version": "0.48.0-r0",
+      "repo": "main",
+      "checksum": "Q1uQhz4fsnVwhefUKDSt1fXwDdCro=",
+      "sha256": "f7365d660562c4433855e2495aacc68e8ed4543ebf4cb3e7695fcc1bbf79ddb5",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "pyc",
+      "version": "3.14.11-r0",
+      "repo": "main",
+      "checksum": "Q1tUN8GfuK456mc62cOKOCotF3pRY=",
+      "sha256": "3db84bc39639ab420a4ca31026f6e8207106592f658a662f1738bb105f0549fc",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "python3",
+      "version": "3.14.11-r0",
+      "repo": "main",
+      "checksum": "Q1qN4hBU6orcdJi8zX+lJJds2TtuU=",
+      "sha256": "5066381d13f2ec4a621012a2d83a052d84b20925528335438a11059660073907",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "python3-pyc",
+      "version": "3.14.11-r0",
+      "repo": "main",
+      "checksum": "Q1RdMQoVioqWV6l6Q5PAUL27t+na8=",
+      "sha256": "962ce56d471d5f3a837f26088fdbfa7970d00d89631d84a542e938564625cb52",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "python3-pycache-pyc0",
+      "version": "3.14.11-r0",
+      "repo": "main",
+      "checksum": "Q1WuhnVWBciaQuci4U7iX6ZGUsbfo=",
+      "sha256": "c2da9069f4f2ec5afdc17c6a13aa3dd15ce6bd37e49bfc79a976a36da609abdd",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "readline",
+      "version": "8.3.3-r1",
+      "repo": "main",
+      "checksum": "Q1QXpUotkNNmRE755xRYKAX+nZQMs=",
+      "sha256": "cb6835c250e155df7dc6a183e676a01c7e8858c08119769c167dd64a397e79da",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "simdjson",
+      "version": "5.2.0-r0",
+      "repo": "main",
+      "checksum": "Q19PO74yqBHq9gGne6/Ae37xkPE/E=",
+      "sha256": "9a34319c7eddff799c77a48246f0c2493feebb0233b1b76f465dc0d1135743c4",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "simdutf",
+      "version": "9.4.0-r0",
+      "repo": "main",
+      "checksum": "Q1XcPKiDzGqfQNivFGxiBqUfvLqyQ=",
+      "sha256": "b8c207ddc9eec180e05c8ff145062b31395ea5b996cd9c92f393944fcc65c75e",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "sqlite-libs",
+      "version": "3.54.1-r2",
+      "repo": "main",
+      "checksum": "Q1KgiZtA0KEBt8KL19GeJhBzBgXg0=",
+      "sha256": "29bcaa0def7dc8d9ccce1f0c69e6a89bf2ef5ea036b814400715a4b3e8fcb948",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "ssl_client",
+      "version": "1.38.0-r13",
+      "repo": "main",
+      "checksum": "Q17/WgGNdMGMtjQ7tJIYDdQ85tt6s=",
+      "sha256": "aa4b0ca60a286aec057f73f7a3d3078bb352ef3892d64c9e7f7236fccd6e7de7",
+      "base_replacement": true,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "tiff",
+      "version": "4.7.2-r0",
+      "repo": "main",
+      "checksum": "Q1bpueqrXv7b8xtJV2B6qFfwknAuc=",
+      "sha256": "f54c44c300f5a5da748c6cc5e34c9319a348dec08c5579fc8e4b61d547bdb19a",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "tzdata",
+      "version": "2026f-r0",
+      "repo": "main",
+      "checksum": "Q1HM5l/g6x+DKCf/AfzG4gP7yN6PI=",
+      "sha256": "4b936fb2ea16e2e4b2b33776e6d1f9b5da17796b84960f270692717feaed552e",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "unzip",
+      "version": "6.0-r16",
+      "repo": "main",
+      "checksum": "Q1KJvmZfCVWbV5OjQF+CihYyaRdac=",
+      "sha256": "e43e7ed11b43394d31e44b0045f711e2a914ab802ae2c553a0b249e23b9f841a",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "xz-libs",
+      "version": "5.8.5-r0",
+      "repo": "main",
+      "checksum": "Q1gs5GLfM45O+wPL5IHfRYXSsmk1M=",
+      "sha256": "0027edbb58efe14f964de95a2fdda496b34abd195c3ba3c32254f768688a0200",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "zip",
+      "version": "3.0-r13",
+      "repo": "main",
+      "checksum": "Q1qAHDYBx7eWk+HUZRG+Wlx0iPv9k=",
+      "sha256": "ba3acd066adae941c481a4de2b2ba445bd77d06f5515c73791a0f149bd8e5a5c",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    },
+    {
+      "name": "zstd-libs",
+      "version": "1.6.0-r1",
+      "repo": "main",
+      "checksum": "Q1gZF9kPm31NbtfYWHPqAg90nL0oo=",
+      "sha256": "550368c84713ae0b199e2acdeb2151310b97688f2c8cc89f71ffa8870dc03d30",
+      "base_replacement": false,
+      "scripts": {},
+      "triggers": []
+    }
+  ],
+  "installed": [
+    {
+      "name": "ada-libs",
+      "version": "4.1.1-r0",
+      "origin": "ada",
+      "license": "( Apache-2.0 OR MIT ) AND CC0-1.0",
+      "url": "https://ada-url.github.io/ada",
+      "commit": "77a44f3806414a82f5ade93b4541a61572c4dccb",
+      "repo": "main"
+    },
+    {
+      "name": "alpine-baselayout",
+      "version": "3.8.0-r0",
+      "origin": "alpine-baselayout",
+      "license": "GPL-2.0-only",
+      "url": "https://gitlab.alpinelinux.org/alpine/aports/-/tree/master/main/alpine-baselayout",
+      "commit": "5b1304f9d08f9bd7f8780f7d0cf47f99518b6a65",
+      "repo": "main"
+    },
+    {
+      "name": "alpine-baselayout-data",
+      "version": "3.8.0-r0",
+      "origin": "alpine-baselayout",
+      "license": "GPL-2.0-only",
+      "url": "https://gitlab.alpinelinux.org/alpine/aports/-/tree/master/main/alpine-baselayout",
+      "commit": "5b1304f9d08f9bd7f8780f7d0cf47f99518b6a65",
+      "repo": "main"
+    },
+    {
+      "name": "alpine-keys",
+      "version": "2.6-r0",
+      "origin": "alpine-keys",
+      "license": "MIT",
+      "url": "https://alpinelinux.org",
+      "commit": "b9f23becced4d7b3ccc0fa0f28530243ccd314a0",
+      "repo": "main"
+    },
+    {
+      "name": "alpine-release",
+      "version": "3.25.1-r0",
+      "origin": "alpine-base",
+      "license": "MIT",
+      "url": "https://alpinelinux.org",
+      "commit": "23591324c1a3658d08c79dbf8ddda4dec89627a4",
+      "repo": "main"
+    },
+    {
+      "name": "apk-tools",
+      "version": "3.0.15-r0",
+      "origin": "apk-tools",
+      "license": "GPL-2.0-only",
+      "url": "https://gitlab.alpinelinux.org/alpine/apk-tools",
+      "commit": "1ab06b81452f9ddca1beed16552c2244afe2fac1",
+      "repo": "main"
+    },
+    {
+      "name": "brotli-libs",
+      "version": "1.2.1-r0",
+      "origin": "brotli",
+      "license": "MIT",
+      "url": "https://github.com/google/brotli",
+      "commit": "e3aa9d35acbcb4c1f595629ed44299f586ccca59",
+      "repo": "main"
+    },
+    {
+      "name": "busybox",
+      "version": "1.38.0-r13",
+      "origin": "busybox",
+      "license": "GPL-2.0-only",
+      "url": "https://busybox.net/",
+      "commit": "4d62dac8d4f41291a4424ce7bc29773a53d72336",
+      "repo": "main"
+    },
+    {
+      "name": "busybox-binsh",
+      "version": "1.38.0-r13",
+      "origin": "busybox",
+      "license": "GPL-2.0-only",
+      "url": "https://busybox.net/",
+      "commit": "4d62dac8d4f41291a4424ce7bc29773a53d72336",
+      "repo": "main"
+    },
+    {
+      "name": "c-ares",
+      "version": "1.34.9-r0",
+      "origin": "c-ares",
+      "license": "MIT",
+      "url": "https://c-ares.org/",
+      "commit": "863067b6a03960f8a8c52f4b8f668f71601ea706",
+      "repo": "main"
+    },
+    {
+      "name": "ca-certificates",
+      "version": "20261020-r0",
+      "origin": "ca-certificates",
+      "license": "MPL-2.0 AND MIT",
+      "url": "https://www.mozilla.org/en-US/about/governance/policies/security-group/certs/",
+      "commit": "1c5642bff0a86736a8ae3a78f13977867add64ff",
+      "repo": "main"
+    },
+    {
+      "name": "ca-certificates-bundle",
+      "version": "20261020-r0",
+      "origin": "ca-certificates",
+      "license": "MPL-2.0 AND MIT",
+      "url": "https://www.mozilla.org/en-US/about/governance/policies/security-group/certs/",
+      "commit": "1c5642bff0a86736a8ae3a78f13977867add64ff",
+      "repo": "main"
+    },
+    {
+      "name": "cairo",
+      "version": "1.18.4-r1",
+      "origin": "cairo",
+      "license": "LGPL-2.1-or-later OR MPL-1.1",
+      "url": "https://cairographics.org/",
+      "commit": "e54632f6ef658146c2393a8cbd0368a3707d4991",
+      "repo": "main"
+    },
+    {
+      "name": "curl",
+      "version": "8.24.0-r0",
+      "origin": "curl",
+      "license": "curl",
+      "url": "https://curl.se/",
+      "commit": "12256f18f979810fd867a920ef3c2b3262c0f15f",
+      "repo": "main"
+    },
+    {
+      "name": "font-wqy-zenhei",
+      "version": "0.9.46-r0",
+      "origin": "font-wqy-zenhei",
+      "license": "GPL-2.0-only",
+      "url": "http://wenq.org/wqy2/index.cgi?ZenHei",
+      "commit": "27aff10fa99c73b08a80894f6167017b6bec715f",
+      "repo": "community"
+    },
+    {
+      "name": "fontconfig",
+      "version": "2.18.4-r0",
+      "origin": "fontconfig",
+      "license": "MIT",
+      "url": "https://www.freedesktop.org/wiki/Software/fontconfig",
+      "commit": "44b9d3248e6c0afca9fdf2457b272774e970fb4f",
+      "repo": "main"
+    },
+    {
+      "name": "freetype",
+      "version": "2.14.3-r0",
+      "origin": "freetype",
+      "license": "FTL OR GPL-2.0-or-later",
+      "url": "https://www.freetype.org/",
+      "commit": "ad16b0afc1a315c4095a75ff72ebbe3cfa29b671",
+      "repo": "main"
+    },
+    {
+      "name": "git",
+      "version": "2.56.1-r0",
+      "origin": "git",
+      "license": "GPL-2.0-only",
+      "url": "https://www.git-scm.com/",
+      "commit": "f2a107417b574d025cbde2a6631fbc54017d6a85",
+      "repo": "main"
+    },
+    {
+      "name": "git-init-template",
+      "version": "2.56.1-r0",
+      "origin": "git",
+      "license": "GPL-2.0-only",
+      "url": "https://www.git-scm.com/",
+      "commit": "f2a107417b574d025cbde2a6631fbc54017d6a85",
+      "repo": "main"
+    },
+    {
+      "name": "hdrhistogram-c",
+      "version": "0.12.1-r0",
+      "origin": "hdrhistogram-c",
+      "license": "BSD-2-Clause",
+      "url": "https://github.com/HdrHistogram/HdrHistogram_c",
+      "commit": "c10cb478eb9b04cdf5162fc9c2f8fa548b6c620f",
+      "repo": "main"
+    },
+    {
+      "name": "icu-data-en",
+      "version": "78.3-r0",
+      "origin": "icu",
+      "license": "ICU",
+      "url": "https://icu.unicode.org/",
+      "commit": "272562d96b1c5b44645b90b79985b1e9530fa1e3",
+      "repo": "main"
+    },
+    {
+      "name": "icu-libs",
+      "version": "78.3-r0",
+      "origin": "icu",
+      "license": "ICU",
+      "url": "https://icu.unicode.org/",
+      "commit": "272562d96b1c5b44645b90b79985b1e9530fa1e3",
+      "repo": "main"
+    },
+    {
+      "name": "jq",
+      "version": "1.8.2-r0",
+      "origin": "jq",
+      "license": "MIT",
+      "url": "https://jqlang.github.io/jq/",
+      "commit": "62e45d02acc00bafe5cd6aab95284a6be879c8e0",
+      "repo": "main"
+    },
+    {
+      "name": "lcms2",
+      "version": "2.19.1-r0",
+      "origin": "lcms2",
+      "license": "MIT",
+      "url": "https://www.littlecms.com",
+      "commit": "6db5bb1893bd91f06a208da1bc797b9218cc4eaa",
+      "repo": "main"
+    },
+    {
+      "name": "libapk",
+      "version": "3.0.15-r0",
+      "origin": "apk-tools",
+      "license": "GPL-2.0-only",
+      "url": "https://gitlab.alpinelinux.org/alpine/apk-tools",
+      "commit": "1ab06b81452f9ddca1beed16552c2244afe2fac1",
+      "repo": "main"
+    },
+    {
+      "name": "libbsd",
+      "version": "0.12.2-r0",
+      "origin": "libbsd",
+      "license": "BSD-3-Clause",
+      "url": "https://libbsd.freedesktop.org/",
+      "commit": "02365e78d654a7beb23fd35d7d69f4a649009ede",
+      "repo": "main"
+    },
+    {
+      "name": "libbz2",
+      "version": "1.0.8-r6",
+      "origin": "bzip2",
+      "license": "bzip2-1.0.6",
+      "url": "https://sourceware.org/bzip2/",
+      "commit": "33283848034c9885d984c8e8697c645c57324938",
+      "repo": "main"
+    },
+    {
+      "name": "libcrypto3",
+      "version": "3.5.10-r0",
+      "origin": "openssl",
+      "license": "Apache-2.0",
+      "url": "https://www.openssl.org/",
+      "commit": "50ad5d792191f346db948d0ca6614c561e3d3b4b",
+      "repo": "main"
+    },
+    {
+      "name": "libcurl",
+      "version": "8.24.0-r0",
+      "origin": "curl",
+      "license": "curl",
+      "url": "https://curl.se/",
+      "commit": "12256f18f979810fd867a920ef3c2b3262c0f15f",
+      "repo": "main"
+    },
+    {
+      "name": "libexpat",
+      "version": "2.11.0-r0",
+      "origin": "expat",
+      "license": "MIT",
+      "url": "https://libexpat.github.io/",
+      "commit": "17a850105cb64f89503b8f0735b3330a65830387",
+      "repo": "main"
+    },
+    {
+      "name": "libffi",
+      "version": "3.8.3-r0",
+      "origin": "libffi",
+      "license": "MIT",
+      "url": "https://sourceware.org/libffi/",
+      "commit": "d99c3fd8c7f7a57b42ca1d1dca5638879aac924c",
+      "repo": "main"
+    },
+    {
+      "name": "libfontenc",
+      "version": "1.1.10-r0",
+      "origin": "libfontenc",
+      "license": "MIT",
+      "url": "https://xorg.freedesktop.org/",
+      "commit": "e31467a19198e88cb5c608f3057992ccba8ca49d",
+      "repo": "main"
+    },
+    {
+      "name": "libgcc",
+      "version": "15.2.0-r9",
+      "origin": "gcc",
+      "license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+      "url": "https://gcc.gnu.org",
+      "commit": "21530a8b7b00b34c648a6b3744d461f32203a885",
+      "repo": "main"
+    },
+    {
+      "name": "libidn2",
+      "version": "2.3.8-r0",
+      "origin": "libidn2",
+      "license": "GPL-2.0-or-later OR LGPL-3.0-or-later",
+      "url": "https://www.gnu.org/software/libidn#libidn2",
+      "commit": "8240e09aa2fdd8f9979b2016be082273965aff0c",
+      "repo": "main"
+    },
+    {
+      "name": "libimagequant",
+      "version": "4.4.1-r0",
+      "origin": "libimagequant",
+      "license": "GPL-3.0-or-later",
+      "url": "https://pngquant.org/lib/",
+      "commit": "d135cc613d84479f9e65c28210f7ea8b2a1d0764",
+      "repo": "community"
+    },
+    {
+      "name": "libintl",
+      "version": "1.0-r0",
+      "origin": "gettext",
+      "license": "LGPL-2.1-or-later",
+      "url": "https://www.gnu.org/software/gettext/gettext.html",
+      "commit": "a0b12dbf67fb047e79a1b76c6dfe6f2904d0d391",
+      "repo": "main"
+    },
+    {
+      "name": "libjpeg-turbo",
+      "version": "3.1.3-r0",
+      "origin": "libjpeg-turbo",
+      "license": "BSD-3-Clause AND IJG AND Zlib",
+      "url": "https://libjpeg-turbo.org/",
+      "commit": "5fe6bebf850fc964a8525c81548397c39cb6f7cd",
+      "repo": "main"
+    },
+    {
+      "name": "libmd",
+      "version": "1.3.0-r0",
+      "origin": "libmd",
+      "license": "BSD-3-Clause AND BSD-2-Clause AND ISC AND Beerware AND Public Domain",
+      "url": "https://www.hadrons.org/software/libmd/",
+      "commit": "b9f624c71024df38a4cd84bc84b51fc3498f15a7",
+      "repo": "main"
+    },
+    {
+      "name": "libncursesw",
+      "version": "6.6_p20261114-r0",
+      "origin": "ncurses",
+      "license": "X11",
+      "url": "https://invisible-island.net/ncurses/",
+      "commit": "ab3642382454a22a21319ef99ee271d18233b069",
+      "repo": "main"
+    },
+    {
+      "name": "libpanelw",
+      "version": "6.6_p20261114-r0",
+      "origin": "ncurses",
+      "license": "X11",
+      "url": "https://invisible-island.net/ncurses/",
+      "commit": "ab3642382454a22a21319ef99ee271d18233b069",
+      "repo": "main"
+    },
+    {
+      "name": "libpng",
+      "version": "1.6.59-r0",
+      "origin": "libpng",
+      "license": "Libpng",
+      "url": "http://www.libpng.org",
+      "commit": "a25817f5080047111598530e33f3589ff819d840",
+      "repo": "main"
+    },
+    {
+      "name": "libpsl",
+      "version": "0.21.5-r3",
+      "origin": "libpsl",
+      "license": "MIT",
+      "url": "https://rockdaboot.github.io/libpsl",
+      "commit": "6bd45b53fb316dc01bda59f5feaf1e127eb64f22",
+      "repo": "main"
+    },
+    {
+      "name": "libsharpyuv",
+      "version": "1.6.0-r0",
+      "origin": "libwebp",
+      "license": "BSD-3-Clause",
+      "url": "https://developers.google.com/speed/webp",
+      "commit": "af8b48fabd19b69b00f5efe192f461896a38cf74",
+      "repo": "main"
+    },
+    {
+      "name": "libssl3",
+      "version": "3.5.10-r0",
+      "origin": "openssl",
+      "license": "Apache-2.0",
+      "url": "https://www.openssl.org/",
+      "commit": "50ad5d792191f346db948d0ca6614c561e3d3b4b",
+      "repo": "main"
+    },
+    {
+      "name": "libstdc++",
+      "version": "15.2.0-r9",
+      "origin": "gcc",
+      "license": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+      "url": "https://gcc.gnu.org",
+      "commit": "21530a8b7b00b34c648a6b3744d461f32203a885",
+      "repo": "main"
+    },
+    {
+      "name": "libunistring",
+      "version": "1.4.2-r0",
+      "origin": "libunistring",
+      "license": "GPL-2.0-or-later OR LGPL-3.0-or-later",
+      "url": "https://www.gnu.org/software/libunistring/",
+      "commit": "30d9f19340385b2cd16eaf1cc6a9a8b30c4afe1c",
+      "repo": "main"
+    },
+    {
+      "name": "libwebp",
+      "version": "1.6.0-r0",
+      "origin": "libwebp",
+      "license": "BSD-3-Clause",
+      "url": "https://developers.google.com/speed/webp",
+      "commit": "af8b48fabd19b69b00f5efe192f461896a38cf74",
+      "repo": "main"
+    },
+    {
+      "name": "libwebpdemux",
+      "version": "1.6.0-r0",
+      "origin": "libwebp",
+      "license": "BSD-3-Clause",
+      "url": "https://developers.google.com/speed/webp",
+      "commit": "af8b48fabd19b69b00f5efe192f461896a38cf74",
+      "repo": "main"
+    },
+    {
+      "name": "libwebpmux",
+      "version": "1.6.0-r0",
+      "origin": "libwebp",
+      "license": "BSD-3-Clause",
+      "url": "https://developers.google.com/speed/webp",
+      "commit": "af8b48fabd19b69b00f5efe192f461896a38cf74",
+      "repo": "main"
+    },
+    {
+      "name": "libx11",
+      "version": "1.8.14-r0",
+      "origin": "libx11",
+      "license": "X11",
+      "url": "https://xorg.freedesktop.org/",
+      "commit": "92eedfbbb3c66aec3abc0a795e7422412ec5043a",
+      "repo": "main"
+    },
+    {
+      "name": "libxau",
+      "version": "1.0.12-r0",
+      "origin": "libxau",
+      "license": "MIT",
+      "url": "https://xorg.freedesktop.org/",
+      "commit": "6bd45b53fb316dc01bda59f5feaf1e127eb64f22",
+      "repo": "main"
+    },
+    {
+      "name": "libxcb",
+      "version": "1.17.0-r2",
+      "origin": "libxcb",
+      "license": "MIT",
+      "url": "https://xcb.freedesktop.org/",
+      "commit": "5e1b822309fb17cc2ebd46d6fbacb1763acbcdd1",
+      "repo": "main"
+    },
+    {
+      "name": "libxdmcp",
+      "version": "1.1.5-r1",
+      "origin": "libxdmcp",
+      "license": "MIT",
+      "url": "https://xorg.freedesktop.org/",
+      "commit": "614e9166706cec427fc3d907b8d981390a42e088",
+      "repo": "main"
+    },
+    {
+      "name": "libxext",
+      "version": "1.3.7-r0",
+      "origin": "libxext",
+      "license": "MIT",
+      "url": "https://xorg.freedesktop.org/",
+      "commit": "4ec252fa3e6e8edf16d0d6da3fe6dd39e2263942",
+      "repo": "main"
+    },
+    {
+      "name": "libxrender",
+      "version": "0.9.13-r0",
+      "origin": "libxrender",
+      "license": "MIT",
+      "url": "https://xorg.freedesktop.org/",
+      "commit": "80072b594f69b9189b151e5f5f5b86a1fb66f708",
+      "repo": "main"
+    },
+    {
+      "name": "llhttp",
+      "version": "9.4.4-r0",
+      "origin": "llhttp",
+      "license": "MIT",
+      "url": "https://llhttp.org/",
+      "commit": "f8ea0625b480eb7768758762207fdd658f902bb2",
+      "repo": "main"
+    },
+    {
+      "name": "mkfontscale",
+      "version": "1.2.4-r0",
+      "origin": "mkfontscale",
+      "license": "MIT",
+      "url": "https://xorg.freedesktop.org/",
+      "commit": "e4301c788920ece9e1cd96dfa9d0ea6e7875e755",
+      "repo": "main"
+    },
+    {
+      "name": "mpdecimal",
+      "version": "4.0.1-r0",
+      "origin": "mpdecimal",
+      "license": "BSD-2-Clause",
+      "url": "https://www.bytereef.org/mpdecimal/index.html",
+      "commit": "c0519b85456e9b838e3142e1d233aab0b433b476",
+      "repo": "main"
+    },
+    {
+      "name": "musl",
+      "version": "1.2.6-r9",
+      "origin": "musl",
+      "license": "MIT",
+      "url": "https://musl.libc.org/",
+      "commit": "f38c79623bcab99467ca6e99bc76a85f6bdd0ba7",
+      "repo": "main"
+    },
+    {
+      "name": "musl-utils",
+      "version": "1.2.6-r9",
+      "origin": "musl",
+      "license": "MIT AND BSD-2-Clause AND GPL-2.0-or-later",
+      "url": "https://musl.libc.org/",
+      "commit": "f38c79623bcab99467ca6e99bc76a85f6bdd0ba7",
+      "repo": "main"
+    },
+    {
+      "name": "ncurses-terminfo-base",
+      "version": "6.6_p20261114-r0",
+      "origin": "ncurses",
+      "license": "X11",
+      "url": "https://invisible-island.net/ncurses/",
+      "commit": "ab3642382454a22a21319ef99ee271d18233b069",
+      "repo": "main"
+    },
+    {
+      "name": "nghttp2-libs",
+      "version": "1.71.0-r0",
+      "origin": "nghttp2",
+      "license": "MIT",
+      "url": "https://nghttp2.org",
+      "commit": "f1de02360edd4c640f0661262a930f4cad6c2c2f",
+      "repo": "main"
+    },
+    {
+      "name": "nodejs",
+      "version": "26.15.1-r0",
+      "origin": "nodejs",
+      "license": "MIT",
+      "url": "https://nodejs.org/",
+      "commit": "742eac3052e0ec430321f61cd927f796744e50aa",
+      "repo": "main"
+    },
+    {
+      "name": "npm",
+      "version": "12.2.3-r0",
+      "origin": "npm",
+      "license": "Artistic-2.0",
+      "url": "https://www.npmjs.com/",
+      "commit": "1f81e150c97ef27dfe07a8739fc128dc3bdab4c9",
+      "repo": "community"
+    },
+    {
+      "name": "nspr",
+      "version": "4.38.2-r0",
+      "origin": "nspr",
+      "license": "MPL-2.0",
+      "url": "https://www.mozilla.org/projects/nspr/",
+      "commit": "4e10628e0ece580cd8f88bec18b55ddbd0be249a",
+      "repo": "main"
+    },
+    {
+      "name": "nss",
+      "version": "3.134-r0",
+      "origin": "nss",
+      "license": "MPL-2.0",
+      "url": "https://developer.mozilla.org/docs/Mozilla/Projects/NSS",
+      "commit": "ffffa37590fc3fcaf45ce95ba1c08503b4ae24e7",
+      "repo": "main"
+    },
+    {
+      "name": "oniguruma",
+      "version": "6.9.10-r0",
+      "origin": "oniguruma",
+      "license": "BSD-2-Clause",
+      "url": "https://github.com/kkos/oniguruma",
+      "commit": "31082e89063dfb6b02af0b38c46af803a118137a",
+      "repo": "main"
+    },
+    {
+      "name": "openjpeg",
+      "version": "2.5.4-r2",
+      "origin": "openjpeg",
+      "license": "BSD-2-Clause",
+      "url": "https://www.openjpeg.org/",
+      "commit": "eea9a43a66c211edd48b0542eb2c38329942a118",
+      "repo": "main"
+    },
+    {
+      "name": "pcre2",
+      "version": "10.49-r0",
+      "origin": "pcre2",
+      "license": "BSD-3-Clause",
+      "url": "https://pcre.org/",
+      "commit": "da48785f59e5dda94cfe8e5017f13499dbde6e8d",
+      "repo": "main"
+    },
+    {
+      "name": "pixman",
+      "version": "0.46.4-r0",
+      "origin": "pixman",
+      "license": "MIT",
+      "url": "https://gitlab.freedesktop.org/pixman",
+      "commit": "9337ac809a431f004386ea3e279e3d55f770e7d3",
+      "repo": "main"
+    },
+    {
+      "name": "poppler",
+      "version": "25.12.0-r1",
+      "origin": "poppler",
+      "license": "GPL-2.0-or-later",
+      "url": "https://poppler.freedesktop.org/",
+      "commit": "5e1b822309fb17cc2ebd46d6fbacb1763acbcdd1",
+      "repo": "main"
+    },
+    {
+      "name": "poppler-utils",
+      "version": "25.12.0-r1",
+      "origin": "poppler",
+      "license": "GPL-2.0-or-later",
+      "url": "https://poppler.freedesktop.org/",
+      "commit": "5e1b822309fb17cc2ebd46d6fbacb1763acbcdd1",
+      "repo": "main"
+    },
+    {
+      "name": "py3-packaging",
+      "version": "26.3-r0",
+      "origin": "py3-packaging",
+      "license": "Apache-2.0 AND BSD-2-Clause",
+      "url": "https://pypi.org/project/packaging",
+      "commit": "d890ea3a566e42f72314bedad7784b2faa1a0114",
+      "repo": "main"
+    },
+    {
+      "name": "py3-packaging-pyc",
+      "version": "26.3-r0",
+      "origin": "py3-packaging",
+      "license": "Apache-2.0 AND BSD-2-Clause",
+      "url": "https://pypi.org/project/packaging",
+      "commit": "d890ea3a566e42f72314bedad7784b2faa1a0114",
+      "repo": "main"
+    },
+    {
+      "name": "py3-parsing",
+      "version": "3.3.3-r0",
+      "origin": "py3-parsing",
+      "license": "MIT",
+      "url": "https://github.com/pyparsing/pyparsing",
+      "commit": "0d65fc9560b92c5656944aef07811ca24bf8f4ff",
+      "repo": "main"
+    },
+    {
+      "name": "py3-parsing-pyc",
+      "version": "3.3.3-r0",
+      "origin": "py3-parsing",
+      "license": "MIT",
+      "url": "https://github.com/pyparsing/pyparsing",
+      "commit": "0d65fc9560b92c5656944aef07811ca24bf8f4ff",
+      "repo": "main"
+    },
+    {
+      "name": "py3-pillow",
+      "version": "13.0.0-r0",
+      "origin": "py3-pillow",
+      "license": "custom:PIL",
+      "url": "https://python-pillow.org/",
+      "commit": "95c18d5bb177473e3e8a67dc1b46ee5d5a7dcb66",
+      "repo": "community"
+    },
+    {
+      "name": "py3-pillow-pyc",
+      "version": "13.0.0-r0",
+      "origin": "py3-pillow",
+      "license": "custom:PIL",
+      "url": "https://python-pillow.org/",
+      "commit": "95c18d5bb177473e3e8a67dc1b46ee5d5a7dcb66",
+      "repo": "community"
+    },
+    {
+      "name": "py3-pip",
+      "version": "26.2.1-r1",
+      "origin": "py3-pip",
+      "license": "MIT",
+      "url": "https://pip.pypa.io",
+      "commit": "f9fb1b13f5dc2c04ee1f4659ca2600393581a6f0",
+      "repo": "main"
+    },
+    {
+      "name": "py3-pip-pyc",
+      "version": "26.2.1-r1",
+      "origin": "py3-pip",
+      "license": "MIT",
+      "url": "https://pip.pypa.io",
+      "commit": "f9fb1b13f5dc2c04ee1f4659ca2600393581a6f0",
+      "repo": "main"
+    },
+    {
+      "name": "py3-pypdf",
+      "version": "7.2.0-r0",
+      "origin": "py3-pypdf",
+      "license": "BSD-3-Clause",
+      "url": "https://github.com/py-pdf/pypdf",
+      "commit": "b15357178098bed530c2d441c6c16060c059540c",
+      "repo": "community"
+    },
+    {
+      "name": "py3-pypdf-pyc",
+      "version": "7.2.0-r0",
+      "origin": "py3-pypdf",
+      "license": "BSD-3-Clause",
+      "url": "https://github.com/py-pdf/pypdf",
+      "commit": "b15357178098bed530c2d441c6c16060c059540c",
+      "repo": "community"
+    },
+    {
+      "name": "py3-setuptools",
+      "version": "84.0.0-r0",
+      "origin": "py3-setuptools",
+      "license": "MIT",
+      "url": "https://pypi.org/project/setuptools",
+      "commit": "4def0648ae738c0b3410ccce09cddd1014fd5b38",
+      "repo": "main"
+    },
+    {
+      "name": "py3-setuptools-pyc",
+      "version": "84.0.0-r0",
+      "origin": "py3-setuptools",
+      "license": "MIT",
+      "url": "https://pypi.org/project/setuptools",
+      "commit": "4def0648ae738c0b3410ccce09cddd1014fd5b38",
+      "repo": "main"
+    },
+    {
+      "name": "py3-wheel",
+      "version": "0.48.0-r0",
+      "origin": "py3-wheel",
+      "license": "MIT",
+      "url": "https://github.com/pypa/wheel",
+      "commit": "cd6da803b2dd73f496ed414c79b01f8ff68f31a1",
+      "repo": "main"
+    },
+    {
+      "name": "py3-wheel-pyc",
+      "version": "0.48.0-r0",
+      "origin": "py3-wheel",
+      "license": "MIT",
+      "url": "https://github.com/pypa/wheel",
+      "commit": "cd6da803b2dd73f496ed414c79b01f8ff68f31a1",
+      "repo": "main"
+    },
+    {
+      "name": "pyc",
+      "version": "3.14.11-r0",
+      "origin": "python3",
+      "license": "PSF-2.0",
+      "url": "https://www.python.org/",
+      "commit": "30e4c1c626052d2b05c8db4e5f6b56cb00a5bcd3",
+      "repo": "main"
+    },
+    {
+      "name": "python3",
+      "version": "3.14.11-r0",
+      "origin": "python3",
+      "license": "PSF-2.0",
+      "url": "https://www.python.org/",
+      "commit": "30e4c1c626052d2b05c8db4e5f6b56cb00a5bcd3",
+      "repo": "main"
+    },
+    {
+      "name": "python3-pyc",
+      "version": "3.14.11-r0",
+      "origin": "python3",
+      "license": "PSF-2.0",
+      "url": "https://www.python.org/",
+      "commit": "30e4c1c626052d2b05c8db4e5f6b56cb00a5bcd3",
+      "repo": "main"
+    },
+    {
+      "name": "python3-pycache-pyc0",
+      "version": "3.14.11-r0",
+      "origin": "python3",
+      "license": "PSF-2.0",
+      "url": "https://www.python.org/",
+      "commit": "30e4c1c626052d2b05c8db4e5f6b56cb00a5bcd3",
+      "repo": "main"
+    },
+    {
+      "name": "readline",
+      "version": "8.3.3-r1",
+      "origin": "readline",
+      "license": "GPL-3.0-or-later",
+      "url": "https://tiswww.cwru.edu/php/chet/readline/rltop.html",
+      "commit": "a854c03acdac188901fb012f7acbee70a36e8041",
+      "repo": "main"
+    },
+    {
+      "name": "scanelf",
+      "version": "1.3.11-r0",
+      "origin": "pax-utils",
+      "license": "GPL-2.0-only",
+      "url": "https://wiki.gentoo.org/wiki/Hardened/PaX_Utilities",
+      "commit": "b52be3442ea62ff9338745ccac4792fd4c57ab46",
+      "repo": "main"
+    },
+    {
+      "name": "simdjson",
+      "version": "5.2.0-r0",
+      "origin": "simdjson",
+      "license": "Apache-2.0 OR MIT",
+      "url": "https://simdjson.org/",
+      "commit": "b7fade88b70c4cc7f5df2803455a4e8a077b8a90",
+      "repo": "main"
+    },
+    {
+      "name": "simdutf",
+      "version": "9.4.0-r0",
+      "origin": "simdutf",
+      "license": "Apache-2.0 OR MIT",
+      "url": "https://simdutf.github.io/simdutf/",
+      "commit": "0d437aedc7bf648482e2e693e5e93a4c280bd537",
+      "repo": "main"
+    },
+    {
+      "name": "sqlite-libs",
+      "version": "3.54.1-r2",
+      "origin": "sqlite",
+      "license": "blessing",
+      "url": "https://www.sqlite.org/",
+      "commit": "eb623da36d9671a3ad661a25d452ce217787c614",
+      "repo": "main"
+    },
+    {
+      "name": "ssl_client",
+      "version": "1.38.0-r13",
+      "origin": "busybox",
+      "license": "GPL-2.0-only",
+      "url": "https://busybox.net/",
+      "commit": "4d62dac8d4f41291a4424ce7bc29773a53d72336",
+      "repo": "main"
+    },
+    {
+      "name": "tiff",
+      "version": "4.7.2-r0",
+      "origin": "tiff",
+      "license": "libtiff",
+      "url": "https://gitlab.com/libtiff/libtiff",
+      "commit": "3d43d2988fa7c8f32ad9fc8974eef6688aac04de",
+      "repo": "main"
+    },
+    {
+      "name": "tzdata",
+      "version": "2026f-r0",
+      "origin": "tzdata",
+      "license": "Public-Domain",
+      "url": "https://www.iana.org/time-zones",
+      "commit": "99b2eee03e7395355bbab078555618a88b3c47b9",
+      "repo": "main"
+    },
+    {
+      "name": "unzip",
+      "version": "6.0-r16",
+      "origin": "unzip",
+      "license": "custom",
+      "url": "http://www.info-zip.org/UnZip.html",
+      "commit": "b7410ac718d5eeae21001de5cae9159f597bb517",
+      "repo": "main"
+    },
+    {
+      "name": "xz-libs",
+      "version": "5.8.5-r0",
+      "origin": "xz",
+      "license": "GPL-2.0-or-later AND 0BSD AND Public-Domain AND LGPL-2.1-or-later",
+      "url": "https://tukaani.org/xz/",
+      "commit": "9d880e4d52b41141cc81ecd3e4ad39d7eb607923",
+      "repo": "main"
+    },
+    {
+      "name": "zip",
+      "version": "3.0-r13",
+      "origin": "zip",
+      "license": "Info-ZIP",
+      "url": "http://www.info-zip.org/pub/infozip/Zip.html",
+      "commit": "14226268fa7d58f8faa74d8971ce1503959b8345",
+      "repo": "main"
+    },
+    {
+      "name": "zlib",
+      "version": "1.4-r0",
+      "origin": "zlib",
+      "license": "Zlib",
+      "url": "https://zlib.net/",
+      "commit": "b2950bb0ed4be3c96c018350a4d1848316bf211c",
+      "repo": "main"
+    },
+    {
+      "name": "zstd-libs",
+      "version": "1.6.0-r1",
+      "origin": "zstd",
+      "license": "BSD-3-Clause OR GPL-2.0-or-later",
+      "url": "https://facebook.github.io/zstd/",
+      "commit": "feb6f46f38c5a25cb9b9cebb594733e9edea6be1",
+      "repo": "main"
+    }
+  ]
+}

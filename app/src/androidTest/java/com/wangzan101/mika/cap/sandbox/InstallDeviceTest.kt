@@ -34,11 +34,23 @@ class InstallDeviceTest {
         }
     }
 
-    /** 装的是自带的 Alpine;包都在 apk 的数据库里,数据库与文件一致(apk-tools 3 在 PRoot 下写不进数据库,所以用 3.22 的 apk-tools 2)。 */
+    /** The old Alpine 3.22 bundle uses apk-tools 2. Alpine 3.25 candidate
+     * needs apk-tools 3; its actual PRoot DB writes and triggers are separate
+     * release gates because apk-tools 3 failed on an earlier PRoot build. */
     @Test
     fun pinnedReleaseAndPackagesRecorded() {
         sh("cat /etc/alpine-release").let { assertEquals(it.output, BundledRuntime.VERSION.substringBefore('-'), it.output.trim()) }
-        sh("apk --version").let { assertEquals(it.output, 0, it.exitCode); assertTrue(it.output, it.output.startsWith("apk-tools 2.")) }
+        val expectedApkMajor = when {
+            BundledRuntime.VERSION.startsWith("3.22.") -> "apk-tools 2."
+            BundledRuntime.VERSION.startsWith("3.25.") -> "apk-tools 3."
+            else -> error("Unreviewed bundled Alpine version: ${BundledRuntime.VERSION}")
+        }
+        sh("apk --version").let { assertEquals(it.output, 0, it.exitCode); assertTrue(it.output, it.output.startsWith(expectedApkMajor)) }
+        if (BundledRuntime.VERSION.startsWith("3.25.")) {
+            sh("test -f /usr/lib/python3.14/EXTERNALLY-MANAGED").let {
+                assertEquals(it.output, 0, it.exitCode)
+            }
+        }
         sh("apk info -e ${SANDBOX_PACKAGES.joinToString(" ")} 2>/dev/null").let { r ->
             assertEquals(r.output, 0, r.exitCode)
             assertEquals(r.output, SANDBOX_PACKAGES.toSet(), r.output.lines().filter(String::isNotBlank).toSet())

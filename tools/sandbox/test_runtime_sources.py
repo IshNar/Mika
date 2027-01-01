@@ -132,6 +132,20 @@ class WheelsTest(unittest.TestCase):
         self.assertEqual(1, code)
         self.assertIn("unknown spec", err)
 
+    def test_candidate_manifest_and_lock_must_match_abi(self):
+        import sys
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            manifest = root / "packages.json"
+            manifest.write_text(json.dumps({"alpine": "3.25.1", "packages": []}))
+            lock = root / "wheels.json"
+            lock.write_text(json.dumps({"spec": "mika.pip-requires/v1", "python": "cp312", "wheels": []}))
+            argv = [str(SCRIPT), str(root / "output"), "--manifest", str(manifest), "--pip-lock", str(lock)]
+            with patch.object(sys, "argv", argv), patch.object(runtime_sources, "get") as fetch, contextlib.redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit) as err:
+                    runtime_sources.main()
+                self.assertEqual(2, err.exception.code)
+                fetch.assert_not_called()
     def test_the_committed_wheels_are_all_classified(self):
         # The collection decides from the lock, so a wheel with no license recorded would be skipped in
         # silence; that is why build-runtime.py requires the field.

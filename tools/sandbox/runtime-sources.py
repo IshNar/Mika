@@ -73,16 +73,17 @@ def sdist(pkg, version):
              f"wheel, so its corresponding source cannot be collected")
 
 
-def collect_wheels(out, only, index):
+def collect_wheels(out, only, index, lock_path=None):
     """Collect the source of every copyleft wheel the runtime bakes into site-packages.
 
     build-runtime.py unpacks these into site-packages, so they are part of what the APK ships, but
     packages.json lists apk packages only and the collection above walks packages.json -- a copyleft wheel
     was therefore never collected and nothing said so.
     """
-    lock = json.load(open(PIP_LOCK, encoding="utf-8"))
+    lock_path = lock_path or PIP_LOCK
+    lock = json.load(open(lock_path, encoding="utf-8"))
     if lock.get("spec") != "mika.pip-requires/v1":
-        sys.exit(f"runtime-sources: {PIP_LOCK}: unknown spec {lock.get('spec')}")
+        sys.exit(f"runtime-sources: {lock_path}: unknown spec {lock.get('spec')}")
     for w in lock.get("wheels", []):
         if not COPYLEFT.search(w.get("license", "")):
             continue
@@ -106,8 +107,17 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("out")
     ap.add_argument("--only", nargs="*")
+    ap.add_argument("--manifest", help="candidate packages.json (requires --pip-lock)")
+    ap.add_argument("--pip-lock", help="matching candidate wheel lock (requires --manifest)")
     a = ap.parse_args()
-    m = json.load(open(MANIFEST, encoding="utf-8"))
+    if bool(a.manifest) != bool(a.pip_lock):
+        ap.error("supply --manifest and --pip-lock together, or neither")
+    m = json.load(open(a.manifest or MANIFEST, encoding="utf-8"))
+    lock_path = a.pip_lock or PIP_LOCK
+    wheel_lock = json.load(open(lock_path, encoding="utf-8"))
+    expected = {"3.22": "cp312", "3.25": "cp314"}.get(".".join(m["alpine"].split(".")[:2]))
+    if expected is not None and wheel_lock.get("python") != expected:
+        ap.error("wheel lock Python ABI does not match the selected Alpine release")
     branch = "v" + ".".join(m["alpine"].split(".")[:2])
     distfiles = f"https://distfiles.alpinelinux.org/distfiles/{branch}"
     recipes = {}
@@ -142,7 +152,7 @@ def main():
         names = ", ".join(sorted(f"{p['name']} {p['version']} ({p['license']})" for p in pkgs))
         index.append(f"# {origin}: aports {repo}/{origin} at {commit}; built packages: {names}")
         print(f"{origin}-{version}: ok")
-    collect_wheels(a.out, a.only, index)
+    collect_wheels(a.out, a.only, index, lock_path)
     open(os.path.join(a.out, "SOURCES.txt"), "w", encoding="utf-8").write("\n".join(index) + "\n")
 
 
