@@ -80,7 +80,7 @@ internal fun isTransientApkFailure(output: String): Boolean =
  * 准备运行环境:检查 → 解出自带的根文件系统 → 配置 → 同步技能 → 完成。不联网。
  * 每步完成记进 [SandboxState],下次从记录那一步的下一步开始;失败时状态为 Broken(原因)并抛出。
  * 自带的版本变了(Mika 升级)就重新解包:解到新目录,校验通过后换上,工作区和家目录([SandboxDirs.home])不动;
- * 用户自己 `apk add` 过的包在允许联网时重装;下不到索引或下载失败(网络问题)就留着清单下次再试,其它原因装不上的包放弃。
+ * 用户自己 `apk add` 过的包在允许联网时重装;下不到索引或下载失败(网络问题)就留着清单下次再试,其它原因装不上的包留下供用户检查的清单,不自动重试。
  *
  * 参数除 [dirs]、[state]、[bundle] 外是测试用的接缝,默认值即真机行为。
  */
@@ -105,6 +105,7 @@ class RootfsInstaller(
     private val fresh get() = File(dirs.root, "rootfs.new")
     private val old get() = File(dirs.root, "rootfs.old")
     private val pendingPackages get() = state.pendingPackageRestore
+    private val reviewPackages get() = state.packageRestoreReview
     /** 有待重装的包、而且现在能联网去装。 */
     private val restoreDue get() = runApk != null && pendingPackages.isFile && state.networkAllowed
 
@@ -248,9 +249,17 @@ class RootfsInstaller(
         val apk = runApk?.takeIf { restoreDue } ?: return
         try {
             val packages = readPending()
-            val remaining = if (packages.isEmpty()) packages else restore(apk, packages)
-            if (remaining.isEmpty()) Files.deleteIfExists(pendingPackages.toPath())
-            else if (remaining != packages) writePending(remaining)
+            val result = if (packages.isEmpty()) RestoreResult() else restore(apk, packages)
+            // Preserve failed selections before removing them from the active retry queue.
+            // Do not replay non-transient failures on every app start; the owner can review them.
+            val previousReview = if (reviewPackages.isFile) worldEntries(reviewPackages.readText()) else emptyList()
+            val review = (previousReview.filterNot { it in packages && it !in result.retry } + result.review).distinct()
+            if (review != previousReview) {
+                if (review.isEmpty()) Files.deleteIfExists(reviewPackages.toPath())
+                else AtomicFiles.write(reviewPackages, review.joinToString("\n", postfix = "\n"), durable = true)
+            }
+            if (result.retry.isEmpty()) Files.deleteIfExists(pendingPackages.toPath())
+            else if (result.retry != packages) writePending(result.retry)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -258,34 +267,38 @@ class RootfsInstaller(
         }
     }
 
+    private data class RestoreResult(val retry: List<String> = emptyList(), val review: List<String> = emptyList())
+
     /**
-     * 先下索引:下不到算网络不通,整份留着。下到了先一起装(`apk add` 全有或全无);失败是网络、下载这类临时问题就整份留着下次再试,
-     * 否则逐个装:逐个失败也只有临时问题留下,其余(新版 Alpine 里没有了、改名了、文件冲突、安装脚本出错等)记日志放弃,
-     * 不让一个坏包拖住其他包、也不无限重试。
+     * Retry transient network failures; preserve other failed packages in a separate
+     * review list. One failing package does not prevent restoring other selections.
      */
-    private suspend fun restore(apk: suspend (List<String>) -> Pair<Int, String>, packages: List<String>): List<String> {
+    private suspend fun restore(apk: suspend (List<String>) -> Pair<Int, String>, packages: List<String>): RestoreResult {
         val (updated, updateOut) = apk(listOf("update", "-q"))
         if (updated != 0) {
             MikaLog.w(TAG, "package index unreachable ($updated), keeping $packages for later: ${updateOut.takeLast(2000)}")
-            return packages
+            return RestoreResult(retry = packages)
         }
         val (code, out) = apk(listOf("add", "-q") + packages)
-        if (code == 0) return emptyList()
+        if (code == 0) return RestoreResult()
         if (isTransientApkFailure(out)) {
             MikaLog.w(TAG, "package download failed ($code), keeping $packages for later: ${out.takeLast(2000)}")
-            return packages
+            return RestoreResult(retry = packages)
         }
         if (packages.size == 1) {
-            MikaLog.w(TAG, "dropping user package $packages ($code): ${out.takeLast(2000)}")
-            return emptyList()
+            MikaLog.w(TAG, "package restore needs review $packages ($code): ${out.takeLast(2000)}")
+            return RestoreResult(review = packages)
         }
-        return packages.filter { name ->
+        val retry = mutableListOf<String>()
+        val review = mutableListOf<String>()
+        for (name in packages) {
             val (c, o) = apk(listOf("add", "-q", name))
-            if (c == 0) return@filter false
+            if (c == 0) continue
             val keep = isTransientApkFailure(o)
-            MikaLog.w(TAG, if (keep) "keeping $name for later ($c): ${o.takeLast(2000)}" else "dropping user package $name ($c): ${o.takeLast(2000)}")
-            keep
+            MikaLog.w(TAG, if (keep) "keeping $name for later ($c): ${o.takeLast(2000)}" else "package restore needs review $name ($c): ${o.takeLast(2000)}")
+            if (keep) retry += name else review += name
         }
+        return RestoreResult(retry = retry, review = review)
     }
 
     private fun writePending(packages: List<String>) {

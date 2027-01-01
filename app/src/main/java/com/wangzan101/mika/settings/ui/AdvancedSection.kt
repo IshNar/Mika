@@ -141,6 +141,7 @@ fun AdvancedSettings() {
     }
     AdvancedSection(
         status = status, networkAllowed = network, isolationIssue = state.isolationIssue != null,
+        packagesToReview = if (status is SandboxStatus.Ready) state.packagesToReview else emptyList(),
         onNetworkChange = {
             state.networkAllowed = it
             network = it
@@ -178,6 +179,7 @@ fun AdvancedSection(
     onOpenTerminal: (WorkspaceUsage) -> Unit = {},
     onClearWorkspace: (WorkspaceUsage) -> Unit = {},
     onClearAll: () -> Unit = {},
+    packagesToReview: List<String> = emptyList(),
 ) {
     if (status is SandboxStatus.Unsupported) return
     var confirming by remember { mutableStateOf(false) }
@@ -193,6 +195,11 @@ fun AdvancedSection(
             MikaSwitch(networkAllowed, onNetworkChange, Modifier.testTag("sandbox-network"))
         }
         if (isolationIssue) Note(SandboxCopy.ISOLATION_UNAVAILABLE, MikaTheme.colors.bad)
+        if (packagesToReview.isNotEmpty()) {
+            val preview = packagesToReview.take(20).joinToString(", ") { it.take(100) } +
+                if (packagesToReview.size > 20) " (+${packagesToReview.size - 20})" else ""
+            Note(tr(R.string.sandbox_package_restore_review, preview), MikaTheme.colors.bad)
+        }
     }
 
     usage?.let { u -> UsageGroup(u, onClear = { clearing = it }, onClearAll = { clearingAll = true }) }

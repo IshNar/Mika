@@ -12,7 +12,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
 
-/** 就绪的运行环境补装升级时没装完的包:网络不通留着清单,下载失败(网络问题)留着重试,其它原因装不上的包放弃。 */
+/** 就绪的运行环境补装升级时没装完的包:网络不通留着清单,下载失败(网络问题)留着重试,其它原因装不上的包留待检查。 */
 class RootfsPackageRestoreTest {
     @get:Rule val tmp = TemporaryFolder()
     @get:Rule val texts = ChineseTexts()
@@ -84,7 +84,7 @@ class RootfsPackageRestoreTest {
     }
 
     @Test
-    fun onlyNetworkFailuresStayForRetryOtherFailuresAreDropped() = runBlocking {
+    fun onlyNetworkFailuresStayForRetryOtherFailuresAreRecorded() = runBlocking {
         ready("ffmpeg\nclashes\nbad-script\ngit\nvim\n")
         state.networkAllowed = true
         val installer = RootfsInstaller(dirs, state, bundle, runApk = { args ->
@@ -101,10 +101,11 @@ class RootfsPackageRestoreTest {
 
         installer.install { _, _ -> }
         assertEquals("git\nvim\n", pending.readText())
+        assertEquals(listOf("clashes", "bad-script"), state.packagesToReview)
     }
 
     @Test
-    fun packageThatCannotBeInstalledDoesNotBlockOthersAndIsDropped() = runBlocking {
+    fun packageThatCannotBeInstalledDoesNotBlockOthersAndNeedsReview() = runBlocking {
         ready("ffmpeg\ngone-in-new-alpine\ngit\n")
         state.networkAllowed = true
         val installed = mutableListOf<String>()
@@ -119,7 +120,59 @@ class RootfsPackageRestoreTest {
 
         installer.install { _, _ -> }
         assertEquals(listOf("ffmpeg", "git"), installed)
+        assertEquals(listOf("gone-in-new-alpine"), state.packagesToReview)
         assertFalse("the list converges instead of retrying forever", pending.exists())
         assertEquals(SandboxStatus.Ready(network = true), state.status.value)
+    }
+    @Test
+    fun singleFailureRetainsEarlierReviewAndLaterSuccessClearsItsEntry() = runBlocking {
+        ready("ffmpeg\n")
+        state.packageRestoreReview.writeText("old-package\n")
+        state.networkAllowed = true
+        var success = false
+        val installer = RootfsInstaller(dirs, state, bundle, runApk = { args ->
+            if (args.first() == "update" || success) 0 to "" else 1 to "ERROR: unable to write installed database"
+        })
+        installer.install { _, _ -> }
+        assertFalse(pending.exists())
+        assertEquals(listOf("old-package", "ffmpeg"), state.packagesToReview)
+
+        // A subsequent explicit migration can encounter the same selection again.
+        pending.writeText("ffmpeg\n")
+        success = true
+        installer.install { _, _ -> }
+        assertFalse(pending.exists())
+        assertEquals(listOf("old-package"), state.packagesToReview)
+    }
+
+    @Test
+    fun reviewWriteFailureDoesNotDiscardPendingInventory() = runBlocking {
+        ready("ffmpeg\n")
+        state.packageRestoreReview.mkdir()
+        state.networkAllowed = true
+        RootfsInstaller(dirs, state, bundle, runApk = { args ->
+            if (args.first() == "update") 0 to "" else 1 to "ERROR: unable to write installed database"
+        }).install { _, _ -> }
+        assertEquals("ffmpeg\n", pending.readText())
+    }
+
+    @Test
+    fun databaseWriteFailurePreservesInventoryWithoutRetryLoop() = runBlocking {
+        ready("ffmpeg\ngit\n")
+        state.networkAllowed = true
+        val calls = mutableListOf<List<String>>()
+        val installer = RootfsInstaller(dirs, state, bundle, runApk = { args ->
+            calls += args
+            if (args.first() == "update") 0 to "" else 1 to "ERROR: unable to write installed database"
+        })
+        installer.install { _, _ -> }
+        assertFalse(pending.exists())
+        assertEquals(listOf("ffmpeg", "git"), state.packagesToReview)
+        val restarted = SandboxState(dirs, File(tmp.root, "sandbox-settings.json")) { listOf("arm64-v8a") }
+        assertEquals(listOf("ffmpeg", "git"), restarted.packagesToReview)
+        calls.clear()
+        installer.install { _, _ -> }
+        assertTrue(calls.isEmpty())
+        assertEquals(listOf("ffmpeg", "git"), state.packagesToReview)
     }
 }

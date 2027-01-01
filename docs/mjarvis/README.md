@@ -168,3 +168,30 @@ adopting a newer supported branch that ships apk-tools 3. Package workspaces
 and offline built-in report tools must remain usable after the migration;
 optional package restore is an independent test, deferred until explicit
 network opt-in.
+
+### Preserve failed optional-package migration selections (2027-01-01 KST)
+
+An inherited restore path silently discarded non-network failures after
+refreshing package indexes, including a potential apk-tools DB write error.
+The failure is now preserved in a separate app-private review list before
+the active retry queue is reduced. Settings shows a bounded preview in
+English/Korean. Non-transient failures are not retried at every startup;
+transient download/index failures remain pending. A later successful
+restoration can clear the corresponding review entry. A failed write of
+the review list leaves the original pending selections intact.
+
+The old restore function failed all five new or strengthened review-list
+regressions. Compiled the actual installer, state, filesystem gate, archive
+extractor, process argv builder and workspace synchronization code with
+Kotlin 2.2.21 and the pinned JVM libraries; Android/native/catalog/i18n seams
+were substituted and the package manager was faked. Corrected the two
+upgrade test fixtures to represent legacy and current home layouts (current
+configure() already moves home). All 29 focused RootfsPackageRestoreTest,
+RootfsInstallerTest and SandboxStateTest cases passed. The real Android
+package transaction and settings UI remain unverified.
+
+Do not infer apk-tools 3 compatibility from those JVM tests. In the exact
+isolated ARM64 PRoot candidate, after explicit network opt-in use a signed
+harmless optional package and verify installation, DB and file state after
+reopening the sandbox, then removal. Test failed restoration and preserved
+dummy workspaces separately. The old APK has not been rebuilt.

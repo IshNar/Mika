@@ -146,8 +146,11 @@ class RootfsInstallerTest {
     fun upgradeKeepsHomeAndReinstallsUserPackagesOnce() = runBlocking {
         state.networkAllowed = true
         installer().install { _, _ -> }
-        // 这版之前装的:家目录还在根文件系统里,用户自己 apk add 过 ffmpeg
-        File(dirs.rootfs, "root/.profile").writeText("export A=1\n")
+        // Simulate a pre-home-separation installation; configure() now moves home immediately.
+        val legacyHome = File(dirs.rootfs, "root")
+        assertTrue(legacyHome.delete())
+        Files.move(dirs.home.toPath(), legacyHome.toPath())
+        File(legacyHome, ".profile").writeText("export A=1\n")
         File(dirs.rootfs, "etc/apk/world").appendText("ffmpeg\n")
         val asked = mutableListOf<List<String>>()
         val restore: suspend (List<String>) -> Pair<Int, String> = { asked += it; 0 to "" }
@@ -168,7 +171,7 @@ class RootfsInstallerTest {
     @Test
     fun offlineUpgradeKeepsHomeWorkAndDefersOptionalPackages() = runBlocking {
         installer().install { _, _ -> }
-        File(dirs.rootfs, "root/.profile").writeText("export A=1\n")
+        File(dirs.home, ".profile").writeText("export A=1\n")
         File(dirs.rootfs, "etc/apk/world").appendText("ffmpeg\n")
         val ws = File(dirs.work, "c-conv1/notes.txt").apply { parentFile?.mkdirs(); writeText("keep") }
         val asked = mutableListOf<List<String>>()

@@ -25,4 +25,5 @@
     <string name="sandbox_reset_sub">For when something’s wrong: deletes it and sets it up again</string>
     <string name="sandbox_reset">Reset environment</string>
     <string name="reset">Reset</string>
+    <string name="sandbox_package_restore_review">Some optional packages could not be restored during an update. Review before reinstalling manually: %1$s</string>
 </resources>

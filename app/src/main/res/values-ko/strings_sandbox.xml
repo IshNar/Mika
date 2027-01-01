@@ -25,4 +25,5 @@
     <string name="sandbox_reset_sub">문제가 있을 때 사용하세요. 삭제한 뒤 다시 설정해요</string>
     <string name="sandbox_reset">환경 초기화</string>
     <string name="reset">초기화</string>
+    <string name="sandbox_package_restore_review">업데이트 중 일부 추가 패키지를 복원하지 못했습니다. 필요한 경우 확인 후 직접 재설치하세요: %1$s</string>
 </resources>
