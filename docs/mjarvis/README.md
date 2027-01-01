@@ -230,3 +230,60 @@ as a substitute for the actual archive check.
   including good and bad minimum-version and virtual-provide constraints and
   a negative dependency. Six new tool unit tests and all 46 sandbox Python
   unit tests passed. No new APK build or Android execution was performed.
+
+### Alpine 3.25.1 host-only prototype (2027-01-01 KST)
+
+A real scratch package transaction succeeded with verified Alpine
+apk-tools-static 3.0.15-r0 in an isolated host user/network namespace. The
+pinned ARM64 3.25.1 minirootfs and signed indexes were revalidated; 94 signed
+APK payloads (87 additions, 7 base replacements) passed RSA, index control
+checksum, payload and metadata checks. The resulting installed database
+matched all 103 expected names/versions. No scripts ran automatically.
+
+The inspected signed lifecycle scripts required explicit setup: BusyBox
+applet links and klogd group/user, certificate hook, font cache and font-scale
+entries. Using verified QEMU AArch64 11.1.4 in a network-less chroot, the direct
+BusyBox and font commands passed. The certificate updater encountered an
+exec-format error invoking its child hook under QEMU (no binfmt registration);
+executing the reviewed c_rehash hook directly succeeded and the original
+certificate bundle SHA-256 remained unchanged. This is not automatic trigger
+or PRoot verification. The Alpine 3.x host database uses scripts.tar.gz rather
+than the inherited builder's scripts.tar.
+
+All 23 locked wheels were independently SHA-256 verified, with CPython 3.14
+musllinux lxml and cffi replacements. Installed into the scratch ARM64 guest
+using offline pip (no deps, no compile); its musl loader subprocess probe
+cannot exec under the host QEMU setup, so a scratch-only adapter supplied the
+independently verified musl 1.2.6 version. Adapted pip check found no broken
+requirements. QEMU guest runtime actually executed Python 3.14.11, Node
+26.15.1, native lxml/cffi/cryptography operations, Korean DOCX/XLSX round-trips,
+Pillow font rendering and a one-page PDF round-trip. This does not prove
+Android PRoot, automatic package triggers, speech, OCR or device security.
+
+- The cleaned **host-only prototype archive**, not the committed app asset,
+  is 65,845,320 bytes; SHA-256 `7092c390c6bcfc3607bdd5ec474518b5551878542a5bd6c28f9cc74aaf0f4ddb`.
+  Its actual archive dependency gate passed, and the existing app's JVM
+  RootfsExtractor extracted 7,634 files, 1,279 directories and 860 symlinks,
+  no skipped entries. Re-running native imports, Korean DOCX and Node from
+  those extracted bytes passed; installed metadata matched all 23 wheel
+  versions. No QEMU, test data or source wheels are inside the archive.
+- OSV returned zero advisories for 76 actual Alpine origin/version pairs and
+  23 PyPI wheel/version pairs. The prototype's 252 AArch64 ELF files passed
+  narrow 16 KiB PT_LOAD alignment/congruence preflight. Neither result proves
+  the APK safe or its native code works on a 16 KiB Android device.
+- Host apk audit of the extracted archive reported exactly the intentional
+  `usr/lib/python3.14/EXTERNALLY-MANAGED` removal (inherited on-demand pip
+  behavior). Revisit this policy and the device audit assertion. The actual
+  APK package install, persistent DB and automatic triggers must be tested
+  in the target Android PRoot with signed small/simple and trigger-running
+  packages. Verified `tree 2.3.2-r0` has a single executable, no lifecycle
+  scripts, depends on musl; `font-dejavu 2.37-r6` has 22 font files under the
+  watched directory, no own scripts, and exercises fontconfig/mkfontscale
+  triggers already recorded in the candidate. Neither optional package
+  is in the bundled candidate; do not use a real device or real data yet.
+
+The archive and pinned input evidence are kept privately for continuation.
+The development branch still ships the old committed rootfs; no new APK or
+release has been published. Production builder changes, deterministic
+rebuild and `--check`, source notices, APK verification and isolated Android
+acceptance remain mandatory.
