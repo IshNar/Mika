@@ -195,3 +195,38 @@ isolated ARM64 PRoot candidate, after explicit network opt-in use a signed
 harmless optional package and verify installation, DB and file state after
 reopening the sandbox, then removal. Test failed restoration and preserved
 dummy workspaces separately. The old APK has not been rebuilt.
+
+### Exact Alpine solver cross-check (2027-01-01 KST)
+
+The inherited name-only resolver is not a full Alpine dependency solver. It
+can silently accept a version-constrained dependency or ignore a conflict.
+Before a new APK build, use `tools/sandbox/check-runtime-closure.py` with a
+trusted host apk-tools binary of the same version as the candidate.
+```sh
+python3 tools/sandbox/check-runtime-closure.py \
+  --archive app/src/main/assets/runtime/rootfs.tar.xz \
+  --sha256 EXPECTED_ROOTFS_SHA256 \
+  --manifest app/src/main/assets/runtime/packages.json \
+  -- /path/to/verified/host/apk
+```
+The gate reads the actual installed database, checks the manifest inventory,
+pins every package version, and runs the real solver with an empty repository
+list, no network, no cache, no scripts, and simulation enabled in a disposable
+root. It refuses version mismatch, errors or package-set changes. Use
+`--installed-db` only for explicitly labeled metadata-only preflight, not
+as a substitute for the actual archive check.
+
+- The old committed 3.22.7 archive (SHA-256 previously recorded) passed exact
+  102-package closure with apk-tools 2.14.12 and matching manifest. This does
+  not resolve its security advisories or stale wheels.
+- The signed-index 3.25.1 metadata candidate passed exact 103-package closure
+  with its original minirootfs apk-tools 3.0.12-r0. A hypothetical replacement
+  of the seven lagging base records passed with matching apk-tools 3.0.15-r0.
+  The latter host tool came from a verified signed Alpine apk-tools-static
+  package. Neither 3.25 inventory is an assembled or tested runtime. The
+  updated package payloads, script/trigger behavior, ownership and actual
+  Android PRoot write compatibility remain unverified.
+- Fifteen real solver fixture checks passed across 2.14.12, 3.0.12 and 3.0.15,
+  including good and bad minimum-version and virtual-provide constraints and
+  a negative dependency. Six new tool unit tests and all 46 sandbox Python
+  unit tests passed. No new APK build or Android execution was performed.
